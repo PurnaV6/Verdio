@@ -111,6 +111,8 @@ export function PasswordGateScreen({ initialMode = 'signin', onBack }: { initial
               {loading ? 'Please wait...' : mode === 'signin' ? 'Sign in' : 'Create account'}
             </button>
 
+            {mode === 'signup' && <p className="v2-auth-consent">By creating an account you agree to the <a href="/terms.html">Terms</a> and <a href="/privacy.html">Privacy Policy</a>.</p>}
+
             <div className="v2-auth-switch">
               <button type="button" onClick={()=>{ setMode(mode==='signin'?'signup':'signin'); setError(''); setInfo(''); }} className="v2-link-button">
                 {mode === 'signin' ? "Don't have an account? Create one" : "Already have an account? Sign in"}

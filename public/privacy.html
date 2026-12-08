@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Privacy Policy | Verd.io</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<style>
+  /* Standalone page: the app stylesheet is not loaded here, so these custom properties repeat the app's --vc-* token values. */
+  @font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+  @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+  :root { --vc-bg:#F3F7FB; --vc-panel:#FFFFFF; --vc-ink:#102A43; --vc-muted:#5B7088; --vc-line:#DCE6F0; --vc-accent:#0A66C2; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--vc-bg); color:var(--vc-ink); font:400 15px/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 56px 24px 100px; }
+  a { color: var(--vc-accent); }
+  a.home { font-weight: 600; text-decoration: none; }
+  a.home:hover { text-decoration: underline; }
+  p.eyebrow { margin: 28px 0 8px; font: 400 12px/1.3 "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--vc-accent); }
+  h1 { font: 600 36px/1.15 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: -0.02em; margin: 4px 0 8px; }
+  p.updated { color: var(--vc-muted); font-size: 13.5px; margin: 0 0 36px; }
+  h2 { font: 600 19px "IBM Plex Sans", system-ui, sans-serif; margin: 36px 0 10px; border-top: 1px solid var(--vc-line); padding-top: 24px; }
+  p.lead { color: var(--vc-muted); }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  strong { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--vc-line); vertical-align: top; }
+  th { font: 400 12px "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--vc-muted); }
+  .tbc { background: var(--vc-panel); border: 1px dashed var(--vc-muted); border-radius: 2px; padding: 0 4px; font-weight: 600; }
+  .contact { margin-top: 40px; padding: 18px 20px; background: var(--vc-panel); border: 1px solid var(--vc-line); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="/">&larr; Back to Verd.io</a>
+  <p class="eyebrow">Legal</p>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated 8 December 2026</p>
+
+  <p class="lead">This page describes what Verd.io collects and what it does with it, based on how the product works today. If something here does not match what the product does, tell us and we will correct the page.</p>
+
+  <h2>1. Who is responsible for your data</h2>
+  <p>Verd.io is operated by <span class="tbc">[TO BE CONFIRMED BY OWNER: legal name or trading name of the operator]</span>, <span class="tbc">[TO BE CONFIRMED BY OWNER: registered or postal address]</span>. Contact: <span class="tbc">[TO BE CONFIRMED BY OWNER: contact email address]</span>.</p>
+  <p>Data protection registration (for example an ICO registration number): <span class="tbc">[TO BE CONFIRMED BY OWNER: registration number, or confirmation that none is required]</span>.</p>
+  <p>Legal bases for processing: <span class="tbc">[TO BE CONFIRMED BY OWNER: legal bases under the data protection law that applies to the operator]</span>.</p>
+
+  <h2>2. What we collect</h2>
+  <table>
+    <tr><th>Data</th><th>Why</th></tr>
+    <tr><td>Email address and password</td><td>Sign-in, through Supabase Authentication. Passwords are hashed by Supabase and we never see them in plain text.</td></tr>
+    <tr><td>Your uploaded file</td><td>Read and analysed in your browser. The original file is not uploaded to our servers.</td></tr>
+    <tr><td>Workspace records in your account</td><td>Actions, approvals and outcomes you record against a file name, stored in the database against your user id so they are there when you sign in again.</td></tr>
+    <tr><td>Organisation data</td><td>Organisation name, members and roles, invitations (the invited email address), and an audit log of who saved, updated or deleted a shared project and when.</td></tr>
+    <tr><td>Shared projects</td><td>If you belong to an organisation, the analysed result of a file is saved to the organisation automatically, so its members can open it. This result includes the rows used for the sales analysis, plus the file name, row count and scores.</td></tr>
+    <tr><td>Report schedules</td><td>The recipient email address, file name, cadence (weekly or monthly), and a snapshot of the two headline scores, the top three risks and the top three recommendations, used to build the email.</td></tr>
+    <tr><td>AI usage counters</td><td>A count of AI requests per account per day, and the time of the last request, used to apply daily limits.</td></tr>
+    <tr><td>Server logs</td><td>Our server records when the AI endpoint is called and how it ended, with a shortened one-way hash of your user id. It does not record your question or the answer. Our host also keeps standard request logs.</td></tr>
+  </table>
+  <p>We do not run third-party analytics or advertising trackers.</p>
+
+  <h2>3. Where your data is kept</h2>
+  <ul>
+    <li><strong>In your browser:</strong> a list of your last 20 analyses (file name, scores, top risk and top action), your settings, and cached copies of your workspace records are kept in the browser's local storage. Saved projects, including the full analysed result, are kept in the browser's IndexedDB on that device. Clearing your browser data removes them.</li>
+    <li><strong>In our cloud database and storage (Supabase):</strong> your workspace records, organisation data, shared projects, report schedules and AI usage counters, as described above. Access is limited by row-level security rules in the database, so that members of an organisation can read only that organisation's projects.</li>
+    <li><strong>Hosting (Vercel):</strong> the website and the server functions that handle AI requests, invitation emails and scheduled reports run on Vercel.</li>
+  </ul>
+  <p>Region where the database and hosting are located: <span class="tbc">[TO BE CONFIRMED BY OWNER: Supabase and Vercel regions, and any international transfer safeguards]</span>.</p>
+
+  <h2>4. AI features</h2>
+  <p>The AI Advisor, and the AI summary that is requested automatically after an analysis when you are signed in, send text to our server, which forwards it to an AI provider to write the answer. What is sent is your question (for the Advisor) and a text summary of your analysis: the row count, the headline scores, recent monthly totals and seasonality figures, the titles and descriptions of risks and recommendations, chart titles, and, for organisation analyses, file names and confirmed relationships. The raw rows of your file are not sent. A question you type is sent as you wrote it, so do not put personal data in it.</p>
+  <p>The provider's access key stays on our server and never reaches your browser. We do not store your question or the answer. The provider is <span class="tbc">[TO BE CONFIRMED BY OWNER: which AI provider is in use in production: Groq, OpenAI or Anthropic]</span>. It handles the request under its own terms: <span class="tbc">[TO BE CONFIRMED BY OWNER: the provider's data retention and training terms that apply to the account]</span>.</p>
+
+  <h2>5. Who else handles your data</h2>
+  <table>
+    <tr><th>Provider</th><th>Purpose</th></tr>
+    <tr><td>Supabase</td><td>Sign-in, database and file storage</td></tr>
+    <tr><td>Vercel</td><td>Hosting and server functions</td></tr>
+    <tr><td>AI provider (see section 4)</td><td>Writing AI answers and summaries</td></tr>
+    <tr><td>Resend</td><td>Sending scheduled report emails and organisation invitation emails. A report email contains the file name, the two scores, and the top risks and actions. An invitation contains the organisation name, the role and a link.</td></tr>
+  </table>
+  <p>We do not sell your data. We do not share it with anyone beyond what is needed to run the features above.</p>
+
+  <h2>6. Cookies and local storage</h2>
+  <p>We do not set advertising or analytics cookies. Your browser's local storage keeps you signed in between visits and holds the items listed in section 3.</p>
+
+  <h2>7. Your rights</h2>
+  <p>You can ask us for a copy of the data we hold about you, ask us to correct it, or ask us to delete your account and the data saved against it. There is no delete button in the product yet, so send these requests to <span class="tbc">[TO BE CONFIRMED BY OWNER: contact email address]</span>. We will reply within <span class="tbc">[TO BE CONFIRMED BY OWNER: response time]</span>. The process we follow to delete an account: <span class="tbc">[TO BE CONFIRMED BY OWNER: deletion process, including how shared organisation projects are handled]</span>.</p>
+  <p>If you are unhappy with how we handle your data you can complain to <span class="tbc">[TO BE CONFIRMED BY OWNER: supervisory authority, for example the ICO if the operator is in the UK]</span>.</p>
+
+  <h2>8. How long we keep it</h2>
+  <p>We do not currently delete data automatically after a set period. Workspace records, organisation data, report schedules and usage counters stay until they are removed or you ask us to delete them. If you turn a report schedule off, its record is deleted. If a project is deleted from the shared organisation, its stored file and record are deleted, and the audit log keeps a line saying that it was deleted. Data in your own browser stays until you clear it.</p>
+
+  <h2>9. Children</h2>
+  <p>Verd.io is a business tool and is not directed at children. We do not knowingly collect data from children.</p>
+
+  <h2>10. Changes</h2>
+  <p>If this policy changes materially, we will change the date at the top of this page.</p>
+
+  <div class="contact">
+    <strong>Questions, access or deletion requests</strong><br />
+    Contact <span class="tbc">[TO BE CONFIRMED BY OWNER: contact email address]</span>.
+  </div>
+</div>
+</body>
+</html>
