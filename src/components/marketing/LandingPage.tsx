@@ -162,6 +162,8 @@ export default function LandingPage({ onDemo, onLogin, onSignup }: LandingPagePr
           <div className="v2-footer-actions">
             <button type="button" className="v2-link-button" onClick={onLogin}>Log in</button>
             <button type="button" className="v2-link-button" onClick={onSignup}>Create account</button>
+            <a className="v2-link-button" href="/privacy.html">Privacy</a>
+            <a className="v2-link-button" href="/terms.html">Terms</a>
           </div>
         </div>
       </footer>

@@ -797,6 +797,9 @@ button { cursor: pointer; }
 .v2-auth-msg.is-info { border-color: var(--vc-accent-line); color: var(--v-ink); background: var(--vc-accent-tint); }
 .v2-auth-msg.is-info::before { content: "\2713"; color: var(--v-verd); }
 .v2-auth-switch { text-align: center; }
+.v2-auth-consent { margin: 0; font-size: 13px; line-height: 1.5; color: var(--vc-muted); text-align: center; }
+.v2-auth-consent a { color: var(--vc-accent); }
+a.v2-link-button { text-decoration: none; }
 .v2-auth-foot { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--v-rule); letter-spacing: .02em; }
 @media (max-width: 480px) {
   .v2-auth-panel { padding: 22px 18px 18px; }
