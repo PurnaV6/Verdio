@@ -1133,3 +1133,8 @@ button { cursor: pointer; }
 /* Status coherence: scores and money text that follow the dataset status. */
 .v2-sc-asis { margin-top: 12px; }
 .v2-sc-asis-line { margin: 0; font: 600 15px/1.4 var(--v-font-body); font-variant-numeric: tabular-nums; }
+
+/* Touch targets: the small text buttons on the entry and sign-in screens reach 44px on touch devices. */
+@media (pointer: coarse) {
+  .v2-entry-shell .v2-link-button, .v2-auth-back { min-height: 44px; }
+}
