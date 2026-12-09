@@ -126,7 +126,7 @@ function UploadScreen({ onLoaded }: { onLoaded: (r: PipelineResult) => void }) {
   if (organization) return (
     <div className="v2-entry-shell">
       <main className="v2-entry-col is-wide">
-        <p className="v2-entry-mark">Verd<i>.</i>io</p>
+        <p className="v2-entry-mark"><b>Verd.</b><i>io</i></p>
         <header className="v2-entry-head is-split">
           <div><p className="v2-eyebrow">CONNECTED BUSINESS INTELLIGENCE</p><h1 className="v2-entry-title is-compact">Build your organisational workspace</h1><p className="v2-entry-lede">Choose the source that should drive forecasts and executive KPIs, then confirm the governed relationships Verd.io will use across supporting data.</p></div>
           <span className="v2-entry-count"><Files size={14} aria-hidden="true"/>{organization.context.datasets.length} datasets ready</span>
@@ -146,7 +146,7 @@ function UploadScreen({ onLoaded }: { onLoaded: (r: PipelineResult) => void }) {
   if (pending) return (
     <div className="v2-entry-shell">
       <main className="v2-entry-col is-mid">
-        <p className="v2-entry-mark">Verd<i>.</i>io</p>
+        <p className="v2-entry-mark"><b>Verd.</b><i>io</i></p>
         <header className="v2-entry-head"><p className="v2-eyebrow">DATA MAPPING</p><h1 className="v2-entry-title is-compact">Confirm how Verd.io should read your data</h1><p className="v2-entry-lede">We detected these roles automatically. Correct anything that does not match your business before analysis.</p></header>
         <WorkbookNotes notes={workbookNotes}/>
         <div className="v2-entry-map">
@@ -163,7 +163,7 @@ function UploadScreen({ onLoaded }: { onLoaded: (r: PipelineResult) => void }) {
   return (
     <div className="v2-entry-shell">
       <main className="v2-entry-col">
-        <p className="v2-entry-mark">Verd<i>.</i>io</p>
+        <p className="v2-entry-mark"><b>Verd.</b><i>io</i></p>
         <header className="v2-entry-head"><p className="v2-eyebrow">NEW ANALYSIS</p><h1 className="v2-entry-title">Turn your data into <em>decisions.</em></h1><p className="v2-entry-lede">Upload one or more structured business datasets. Verd.io will understand how they relate and surface the decisions that matter.</p></header>
         <div onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); setDragging(false); handleFiles(Array.from(e.dataTransfer.files)); }} onClick={() => document.getElementById('fi')?.click()}
           role="button" tabIndex={0} aria-busy={loading} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); document.getElementById('fi')?.click(); } }}
@@ -227,7 +227,7 @@ function ExportDialog({ result, open, onClose }: { result: PipelineResult; open:
 function ViewerWorkspaceLanding({ message, onOpen }: { message: string; onOpen: (project: SavedProject) => void }) {
   const [projects,setProjects]=useState<SavedProject[]>([]);const [loading,setLoading]=useState(true);
   useEffect(()=>{listProjects().then(items=>setProjects(items.filter(item=>item.shared))).finally(()=>setLoading(false))},[]);
-  return <div className="v2-entry-shell"><main className="v2-entry-col is-mid"><p className="v2-entry-mark">Verd<i>.</i>io</p><header className="v2-entry-head"><h1 className="v2-entry-title is-compact">Shared organisation projects</h1><p className="v2-entry-lede"><ShieldCheck className="v2-entry-inline-icon" size={18} aria-hidden="true"/>Your viewer role provides secure read-only access.</p>{message&&<p className="v2-entry-notice" role="status">{message}</p>}</header><div className="v2-entry-projects">{loading?<p className="v2-entry-projects-empty" role="status">Loading shared projects…</p>:projects.length===0?<p className="v2-entry-projects-empty">No shared analyses are available yet. Ask an analyst or administrator to publish one.</p>:projects.map(project=><article key={project.id}><div><strong>{project.name}</strong><small className="v2-tag">{project.result.source.rowCount.toLocaleString()} rows · Health {project.result.decision.health.total}/100</small></div><button type="button" onClick={()=>onOpen(project)} className="v2-op-btn">Open read-only</button></article>)}</div></main></div>;
+  return <div className="v2-entry-shell"><main className="v2-entry-col is-mid"><p className="v2-entry-mark"><b>Verd.</b><i>io</i></p><header className="v2-entry-head"><h1 className="v2-entry-title is-compact">Shared organisation projects</h1><p className="v2-entry-lede"><ShieldCheck className="v2-entry-inline-icon" size={18} aria-hidden="true"/>Your viewer role provides secure read-only access.</p>{message&&<p className="v2-entry-notice" role="status">{message}</p>}</header><div className="v2-entry-projects">{loading?<p className="v2-entry-projects-empty" role="status">Loading shared projects…</p>:projects.length===0?<p className="v2-entry-projects-empty">No shared analyses are available yet. Ask an analyst or administrator to publish one.</p>:projects.map(project=><article key={project.id}><div><strong>{project.name}</strong><small className="v2-tag">{project.result.source.rowCount.toLocaleString()} rows · Health {project.result.decision.health.total}/100</small></div><button type="button" onClick={()=>onOpen(project)} className="v2-op-btn">Open read-only</button></article>)}</div></main></div>;
 }
 
 export default function App() {

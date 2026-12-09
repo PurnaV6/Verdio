@@ -93,6 +93,10 @@
   --v-verd-ink: #FFFFFF;
   --v-tide: var(--vc-accent); /* only used for focus rings, which need the stronger accent */
   --v-oxide: var(--vc-risk);
+  /* Wordmark pair. On light surfaces: near-black Verd. and a deepened copper io (4.8:1 on white).
+     The dark auth screens override both to the landing page's white and #D98B5F. */
+  --v-mark-a: #0B0B0C;
+  --v-mark-b: #B4582A;
   --v-font-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --v-font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --v-font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -335,10 +339,10 @@ button { cursor: pointer; }
 
 .v2-rail { display: flex; flex-direction: column; color: var(--vc-muted); background: var(--vc-panel); border-right: 1px solid var(--vc-line); box-shadow: none; font-family: var(--v-font-body); }
 .v2-rail-top { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 18px 20px 12px; }
-.v2-rail-logo { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--vc-r-ctl); color: var(--v-verd-ink); background: var(--vc-accent); font: 600 17px/1 var(--v-font-display); }
 .v2-rail-brand { display: grid; gap: 2px; min-width: 0; }
-.v2-rail-mark { font: 600 17px/1.1 var(--v-font-display); letter-spacing: -.01em; color: var(--vc-ink); }
-.v2-rail-mark i { font-style: normal; color: var(--vc-accent); }
+.v2-rail-mark { font: 600 19px/1.1 var(--v-font-display); letter-spacing: -.02em; }
+.v2-rail-mark b { font-weight: inherit; color: var(--v-mark-a); }
+.v2-rail-mark i { font-style: normal; color: var(--v-mark-b); }
 .v2-rail-sub { font: 600 10px/1.2 var(--v-font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--vc-muted); white-space: nowrap; }
 .v2-rail-close { margin-left: auto; padding: 4px; border: 0; color: var(--vc-muted); background: transparent; }
 .v2-rail-nav { flex: 1; overflow-y: auto; padding: 4px 14px 14px; }
@@ -633,10 +637,21 @@ button { cursor: pointer; }
 .v2-entry-col.is-mid { max-width: 760px; }
 .v2-entry-col.is-wide { max-width: 1040px; }
 
-/* The wordmark gets the same blue chip as the rail; the chip is drawn here so every entry screen shares it. */
-.v2-entry-mark { margin-bottom: 36px; font: 600 22px/1 var(--v-font-display); letter-spacing: -.01em; }
-.v2-entry-mark::before { content: "V" / ""; display: inline-grid; place-items: center; width: 36px; height: 36px; margin-right: 10px; vertical-align: middle; border-radius: var(--vc-r-ctl); color: var(--v-verd-ink); background: var(--v-verd); font: 600 18px/1 var(--v-font-display); }
-.v2-entry-mark i { font-style: normal; color: var(--v-verd); }
+/* The two-tone wordmark, the same as the rail and the landing page: Verd. then io, no chip. */
+.v2-entry-mark { margin-bottom: 36px; font: 600 26px/1 var(--v-font-display); letter-spacing: -.02em; }
+.v2-entry-mark b { font-weight: inherit; color: var(--v-mark-a); }
+.v2-entry-mark i { font-style: normal; color: var(--v-mark-b); }
+
+/* Sign-in and sign-up are dark, to follow on from the black landing page. Only tokens change here, so every
+   v2-auth- rule below recolours itself. Copper #D98B5F is 7.8:1 on black; the control line is 3:1 on the panel. */
+.v2-entry-shell.is-dark {
+  --vc-accent: #D98B5F; --vc-accent-tint: color-mix(in srgb, #D98B5F 12%, #0C0C0D); --vc-accent-line: color-mix(in srgb, #D98B5F 34%, #0C0C0D);
+  --vc-control-line: #6E6E73; --vc-card-shadow: none;
+  --v-paper: #000000; --v-sheet: #0C0C0D; --v-ink: #F5F5F7; --v-muted: #A1A1A6; --v-rule: #2A2A2D;
+  --v-verd: #D98B5F; --v-verd-ink: #000000; --v-tide: #D98B5F; --v-oxide: #FF9B8F;
+  --v-mark-a: #FFFFFF; --v-mark-b: #D98B5F;
+  color-scheme: dark;
+}
 .v2-entry-head { margin-bottom: 28px; }
 .v2-entry-head.is-split { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px; }
 .v2-entry-head.is-split > div { flex: 1 1 420px; min-width: 0; }
