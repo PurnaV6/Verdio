@@ -15,6 +15,8 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { saveToHistory } from "../lib/history/historyStore";
 import { openReport, emailExecutiveSummary } from "../lib/export/reportGenerator";
 import { useAuth, PasswordGateScreen } from "../lib/auth/AuthContext";
+import { ThemeToggle } from "../components/ThemeToggle";
+import { BrandMark } from "../components/BrandMark";
 import { getSupabase } from "../lib/auth/supabaseClient";
 import { useOrganizationAccess } from "../lib/auth/useOrganizationAccess";
 import { createSampleBusinessFile } from "../lib/demo/sampleBusinessDataset";
@@ -124,9 +126,9 @@ function UploadScreen({ onLoaded }: { onLoaded: (r: PipelineResult) => void }) {
   ];
 
   if (organization) return (
-    <div className="v2-entry-shell">
+    <div className="v2-entry-shell"><ThemeToggle />
       <main className="v2-entry-col is-wide">
-        <p className="v2-entry-mark"><b>Verd.</b><i>io</i></p>
+        <p className="v2-entry-mark"><BrandMark /><b>Verd.</b><i>io</i></p>
         <header className="v2-entry-head is-split">
           <div><p className="v2-eyebrow">CONNECTED BUSINESS INTELLIGENCE</p><h1 className="v2-entry-title is-compact">Build your organisational workspace</h1><p className="v2-entry-lede">Choose the source that should drive forecasts and executive KPIs, then confirm the governed relationships Verd.io will use across supporting data.</p></div>
           <span className="v2-entry-count"><Files size={14} aria-hidden="true"/>{organization.context.datasets.length} datasets ready</span>
@@ -144,9 +146,9 @@ function UploadScreen({ onLoaded }: { onLoaded: (r: PipelineResult) => void }) {
   );
 
   if (pending) return (
-    <div className="v2-entry-shell">
+    <div className="v2-entry-shell"><ThemeToggle />
       <main className="v2-entry-col is-mid">
-        <p className="v2-entry-mark"><b>Verd.</b><i>io</i></p>
+        <p className="v2-entry-mark"><BrandMark /><b>Verd.</b><i>io</i></p>
         <header className="v2-entry-head"><p className="v2-eyebrow">DATA MAPPING</p><h1 className="v2-entry-title is-compact">Confirm how Verd.io should read your data</h1><p className="v2-entry-lede">We detected these roles automatically. Correct anything that does not match your business before analysis.</p></header>
         <WorkbookNotes notes={workbookNotes}/>
         <div className="v2-entry-map">
@@ -161,9 +163,9 @@ function UploadScreen({ onLoaded }: { onLoaded: (r: PipelineResult) => void }) {
     </div>
   );
   return (
-    <div className="v2-entry-shell">
+    <div className="v2-entry-shell"><ThemeToggle />
       <main className="v2-entry-col">
-        <p className="v2-entry-mark"><b>Verd.</b><i>io</i></p>
+        <p className="v2-entry-mark"><BrandMark /><b>Verd.</b><i>io</i></p>
         <header className="v2-entry-head"><p className="v2-eyebrow">NEW ANALYSIS</p><h1 className="v2-entry-title">Turn your data into <em>decisions.</em></h1><p className="v2-entry-lede">Upload one or more structured business datasets. Verd.io will understand how they relate and surface the decisions that matter.</p></header>
         <div onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); setDragging(false); handleFiles(Array.from(e.dataTransfer.files)); }} onClick={() => document.getElementById('fi')?.click()}
           role="button" tabIndex={0} aria-busy={loading} onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); document.getElementById('fi')?.click(); } }}
@@ -227,7 +229,7 @@ function ExportDialog({ result, open, onClose }: { result: PipelineResult; open:
 function ViewerWorkspaceLanding({ message, onOpen }: { message: string; onOpen: (project: SavedProject) => void }) {
   const [projects,setProjects]=useState<SavedProject[]>([]);const [loading,setLoading]=useState(true);
   useEffect(()=>{listProjects().then(items=>setProjects(items.filter(item=>item.shared))).finally(()=>setLoading(false))},[]);
-  return <div className="v2-entry-shell"><main className="v2-entry-col is-mid"><p className="v2-entry-mark"><b>Verd.</b><i>io</i></p><header className="v2-entry-head"><h1 className="v2-entry-title is-compact">Shared organisation projects</h1><p className="v2-entry-lede"><ShieldCheck className="v2-entry-inline-icon" size={18} aria-hidden="true"/>Your viewer role provides secure read-only access.</p>{message&&<p className="v2-entry-notice" role="status">{message}</p>}</header><div className="v2-entry-projects">{loading?<p className="v2-entry-projects-empty" role="status">Loading shared projects…</p>:projects.length===0?<p className="v2-entry-projects-empty">No shared analyses are available yet. Ask an analyst or administrator to publish one.</p>:projects.map(project=><article key={project.id}><div><strong>{project.name}</strong><small className="v2-tag">{project.result.source.rowCount.toLocaleString()} rows · Health {project.result.decision.health.total}/100</small></div><button type="button" onClick={()=>onOpen(project)} className="v2-op-btn">Open read-only</button></article>)}</div></main></div>;
+  return <div className="v2-entry-shell"><ThemeToggle /><main className="v2-entry-col is-mid"><p className="v2-entry-mark"><BrandMark /><b>Verd.</b><i>io</i></p><header className="v2-entry-head"><h1 className="v2-entry-title is-compact">Shared organisation projects</h1><p className="v2-entry-lede"><ShieldCheck className="v2-entry-inline-icon" size={18} aria-hidden="true"/>Your viewer role provides secure read-only access.</p>{message&&<p className="v2-entry-notice" role="status">{message}</p>}</header><div className="v2-entry-projects">{loading?<p className="v2-entry-projects-empty" role="status">Loading shared projects…</p>:projects.length===0?<p className="v2-entry-projects-empty">No shared analyses are available yet. Ask an analyst or administrator to publish one.</p>:projects.map(project=><article key={project.id}><div><strong>{project.name}</strong><small className="v2-tag">{project.result.source.rowCount.toLocaleString()} rows · Health {project.result.decision.health.total}/100</small></div><button type="button" onClick={()=>onOpen(project)} className="v2-op-btn">Open read-only</button></article>)}</div></main></div>;
 }
 
 export default function App() {
@@ -297,9 +299,10 @@ export default function App() {
         <header className="app-header sticky top-0 z-30 px-4 md:px-7 h-[64px] flex items-center justify-between gap-3">
           <div className="flex items-center min-w-0"><button aria-label="Open navigation" onClick={()=>setNavOpen(true)} className="header-icon mr-3 lg:hidden"><Menu size={18}/></button><div className="min-w-0"><p className="v2-header-title truncate">{pageLabel(page)}</p><p className="v2-header-source truncate">{result.organization?`${result.organization.datasets.length} connected datasets · `:''}{result.source.fileName} · {fmtN(result.source.rowCount)} rows · Analysed this session</p></div></div>
           <div className="v2-header-actions flex items-center gap-2">
+            <ThemeToggle />
             <button onClick={() => setExportOpen(true)} className="header-action hidden md:flex"><FileText size={14}/> Export report</button>
             <button onClick={()=>setProjectLibraryOpen(true)} className="header-icon hidden sm:flex" aria-label="Analysis history"><Activity size={16}/></button>
-            {publicMode==='demo'&&!user?<button onClick={()=>setPublicView('signup')} className="header-action is-primary flex">Create free account <ArrowUpRight size={13}/></button>:<div className="user-menu group relative"><button className="user-avatar" aria-label="Account menu">{(user?.email?.[0] || 'V').toUpperCase()}</button><div className="user-popover"><p className="truncate text-xs font-semibold">{user?.email || 'Local workspace'}</p><button onClick={reset}><RefreshCw size={13}/> New dataset</button><button onClick={()=>setPage('governance')}><Settings size={13}/> Settings</button><button onClick={async()=>{ const sb=getSupabase(); if(sb) await sb.auth.signOut(); }}>Sign out</button></div></div>}
+            {publicMode==='demo'&&!user?<button onClick={()=>setPublicView('signup')} className="header-action is-primary flex" aria-label="Create free account"><span className="sm:hidden" aria-hidden="true">Sign up</span><span className="hidden sm:inline" aria-hidden="true">Create free account</span> <ArrowUpRight size={13}/></button>:<div className="user-menu group relative"><button className="user-avatar" aria-label="Account menu">{(user?.email?.[0] || 'V').toUpperCase()}</button><div className="user-popover"><p className="truncate text-xs font-semibold">{user?.email || 'Local workspace'}</p><button onClick={reset}><RefreshCw size={13}/> New dataset</button><button onClick={()=>setPage('governance')}><Settings size={13}/> Settings</button><button onClick={async()=>{ const sb=getSupabase(); if(sb) await sb.auth.signOut(); }}>Sign out</button></div></div>}
           </div>
         </header>
         <main className={`app-main p-4 md:p-7 max-w-[1480px] mx-auto ${access.role==='viewer'?'read-only-workspace':''}`}><StatusBanner status={result.datasetStatus} onSeeReport={()=>{setPage('profile');setReportJump(true)}}/><ErrorBoundary key={page}><Suspense fallback={<PageLoadingFallback />}>{page==='overview'&&<PageOverview r={result} previous={previousUpload} />}{page==='execution'&&<PageExecutionHub r={result} />}{page==='governance'&&<PageGovernanceHub r={result} />}{page==='advisor'&&<PageAdvisor r={result} />}{page==='forecast'&&<PageForecast r={result} />}{page==='scenarios'&&<PageScenarioPlanner r={result} />}{page==='analyses'&&<PageAnalyses r={result} />}{page==='customers'&&<PageCustomers r={result} />}{page==='seasonality'&&<PageSeasonality r={result} />}{page==='health'&&<PageHealth r={result} />}{page==='risks'&&<PageRisks r={result} />}{page==='recs'&&<PageRecs r={result} />}{page==='products'&&<PageProducts r={result} />}{page==='profile'&&<PageDataProfile r={result} onOpenPage={setPage} />}{page==='connections'&&<PageConnections r={result} />}{page==='relationships'&&<PageRelationships r={result} />}{page==='alerts'&&<PageAlerts r={result} />}</Suspense></ErrorBoundary></main>
