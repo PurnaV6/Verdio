@@ -1,4 +1,8 @@
-import { ArrowRight } from "lucide-react";
+import type { MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ElementType, type ReactNode } from "react";
+import "./landing.css";
+import { ThemeToggle } from "../ThemeToggle";
+import { BrandMark } from "../BrandMark";
 
 type LandingPageProps = {
   onDemo: () => void;
@@ -7,161 +11,242 @@ type LandingPageProps = {
 };
 
 // Real figures from the built-in sample business file (720 rows, Jan 24 to Dec 25): the last 12 months of sales.
-const SAMPLE_MONTHS = [
-  { label: 'Jan 25', value: 139805 }, { label: 'Feb 25', value: 154028 }, { label: 'Mar 25', value: 152588 }, { label: 'Apr 25', value: 139584 },
-  { label: 'May 25', value: 185091 }, { label: 'Jun 25', value: 151127 }, { label: 'Jul 25', value: 149646 }, { label: 'Aug 25', value: 170278 },
-  { label: 'Sep 25', value: 149249 }, { label: 'Oct 25', value: 150261 }, { label: 'Nov 25', value: 156446 }, { label: 'Dec 25', value: 148960 },
-];
-const SAMPLE_MAX = Math.max(...SAMPLE_MONTHS.map(m => m.value));
-const SAMPLE_MIN = Math.min(...SAMPLE_MONTHS.map(m => m.value));
-const SAMPLE_HEALTH = 95;
-const RING_R = 30;
-const RING_C = 2 * Math.PI * RING_R;
+const SAMPLE_MONTHS = [139805, 154028, 152588, 139584, 185091, 151127, 149646, 170278, 149249, 150261, 156446, 148960];
+const SAMPLE_FORECAST = 163500;
+
+const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function useInView<T extends Element>(threshold = 0.2) {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") { setSeen(true); return; }
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setSeen(true); io.disconnect(); }
+    }, { threshold });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, seen] as const;
+}
+
+/** Adds the `in` class once the element scrolls into view. */
+function Reveal({ as, className = "", children }: { as?: ElementType; className?: string; children: ReactNode }) {
+  const Tag = as ?? "div";
+  const [ref, seen] = useInView<HTMLElement>();
+  return <Tag ref={ref} className={`${className}${seen ? " in" : ""}`}>{children}</Tag>;
+}
+
+function CountUp({ to, decimals, prefix = "", suffix = "", play }: { to: number; decimals: number; prefix?: string; suffix?: string; play: boolean }) {
+  const final = `${prefix}${to.toFixed(decimals)}${suffix}`;
+  const [text, setText] = useState(final);
+  useEffect(() => {
+    if (!play || prefersReducedMotion()) return;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / 1500);
+      const eased = 1 - Math.pow(1 - k, 4);
+      setText(`${prefix}${(to * eased).toFixed(decimals)}${suffix}`);
+      if (k < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [play, to, decimals, prefix, suffix]);
+  return <>{text}</>;
+}
+
+const Icon = {
+  check: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></svg>,
+  list: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10" /><circle cx="5" cy="6" r="1.2" /><circle cx="5" cy="12" r="1.2" /><circle cx="5" cy="18" r="1.2" /></svg>,
+  trend: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></svg>,
+};
+
+function SalesChart() {
+  const geometry = useMemo(() => {
+    const W = 800, H = 220, pl = 10, pr = 10, pt = 14, pb = 34, min = 130000, max = 190000;
+    const x = (i: number) => pl + (i * (W - pl - pr)) / 12;
+    const y = (n: number) => pt + (1 - (n - min) / (max - min)) * (H - pt - pb);
+    const pts = SAMPLE_MONTHS.map((n, i) => [x(i), y(n)] as const);
+    const path = pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`);
+    return {
+      W, H,
+      line: path.join(" "),
+      area: `M${path.join(" L")} L${x(11).toFixed(1)},${H - pb} L${x(0)},${H - pb}Z`,
+      last: pts[11], fx: x(12), fy: y(SAMPLE_FORECAST),
+    };
+  }, []);
+  const { W, H, line, area, last, fx, fy } = geometry;
+  const [ref, seen] = useInView<HTMLDivElement>(0.3);
+  return (
+    <div ref={ref} className={`lp-chart${seen ? " in" : ""}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Monthly sales Jan 2025 to Dec 2025, between £139,584 and £185,091, forecast £163,500 for Jan 2026">
+        <defs>
+          <linearGradient id="lp-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".2" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        </defs>
+        <path className="lp-area" d={area} />
+        <polyline className="lp-ln is-draw" pathLength={1400} points={line} />
+        <line className="lp-ln lp-fcl" x1={last[0]} y1={last[1]} x2={fx} y2={fy} />
+        <circle className="lp-fcd" cx={fx} cy={fy} r="5" />
+        <text className="lp-lbl" x="10" y={H - 8}>Jan 25</text>
+        <text className="lp-lbl" x={W - 10} y={H - 8} textAnchor="end">Jan 26 (forecast)</text>
+      </svg>
+    </div>
+  );
+}
+
+/** A real link that stays in the app on a plain click; new-tab and modified clicks behave as links. */
+const inApp = (go: () => void) => (event: MouseEvent) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  go();
+};
+
+function Wordmark() {
+  return <span className="lp-mark"><BrandMark /><b>Verd.</b><i>io</i></span>;
+}
 
 export default function LandingPage({ onDemo, onLogin, onSignup }: LandingPageProps) {
+  const navRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const glassRef = useRef<HTMLElement>(null);
+  const [js, setJs] = useState(false);
+  const [ledgerRef, ledgerSeen] = useInView<HTMLUListElement>();
+
+  // Reveal states apply only after mount, so the page is fully visible without scripting.
+  useLayoutEffect(() => { setJs(true); }, []);
+
+  useEffect(() => {
+    const reduced = prefersReducedMotion();
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const progress = y / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      navRef.current?.style.setProperty("--sp", progress.toFixed(4));
+      navRef.current?.classList.toggle("is-scrolled", y > 20);
+      if (!reduced) heroRef.current?.style.setProperty("--p", Math.min(1, Math.max(0, y / 620)).toFixed(3));
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const glass = glassRef.current;
+    if (!glass || prefersReducedMotion() || !window.matchMedia("(hover: hover)").matches) return;
+    const onMove = (e: PointerEvent) => {
+      const r = glass.getBoundingClientRect();
+      glass.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      glass.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+    glass.addEventListener("pointermove", onMove);
+    return () => glass.removeEventListener("pointermove", onMove);
+  }, []);
+
   return (
-    <div className="v2-site">
-      <a className="v2-skip" href="#main">Skip to main content</a>
-      <header className="v2-nav">
-        <div className="v2-wrap v2-nav-inner">
-          <a href="/" className="v2-brand" aria-label="Verd.io home"><span className="v2-brand-chip" aria-hidden="true">V</span><span className="v2-mark">Verd<i>.</i>io</span></a>
-          <nav aria-label="Public navigation" className="v2-nav-links">
-            <a href="#product">Product</a>
-            <a href="#how-it-works">How it works</a>
-            <a href="#early-access">Early access</a>
+    <div className={`lp${js ? " is-js" : ""}`}>
+      <a className="lp-skip" href="#lp-main">Skip to main content</a>
+      <header ref={navRef} className="lp-nav">
+        <div className="lp-wrap">
+          <a href="/" aria-label="Verd.io home"><Wordmark /></a>
+          <nav aria-label="Public navigation" className="lp-nav-links">
+            <a href="#how">How it works</a>
+            <a href="#numbers">The numbers</a>
+            <a href="#free">Early access</a>
           </nav>
-          <div className="v2-nav-actions">
-            <button type="button" className="v2-link-button" onClick={onLogin}>Log in</button>
-            <button type="button" className="v2-btn is-small" onClick={onSignup}>Create free account <ArrowRight size={14} aria-hidden="true"/></button>
+          <div className="lp-nav-actions">
+            <ThemeToggle />
+            <button type="button" className="lp-textbtn" onClick={onLogin}>Log in</button>
+            <button type="button" className="lp-pill is-fill is-sm" onClick={onSignup}>Start free</button>
           </div>
         </div>
       </header>
 
-      <main id="main">
-        <div className="v2-wrap">
-          <section className="v2-hero">
-            <div className="v2-hero-copy">
-              <p className="v2-pill">Free during early access</p>
-              <h1>Turn operational data into <em>decisions your team can act on.</em></h1>
-              <p className="v2-land-lede">Verd.io connects sales, stock and financial data to surface forecasts, risks and prioritised actions, without requiring a data science team.</p>
-              <div className="v2-ctas">
-                <button type="button" className="v2-btn is-large" onClick={onSignup}>Start free <ArrowRight size={16} aria-hidden="true"/></button>
-                <button type="button" className="v2-btn is-quiet is-large" onClick={onDemo}>View live demo</button>
-              </div>
-              <ul className="v2-assure">
-                <li>No card required</li>
-                <li>Secure workspace</li>
-                <li>CSV and Excel ready</li>
-              </ul>
+      <main id="lp-main">
+        <section ref={heroRef} className="lp-hero">
+          <div className="lp-float" aria-hidden="true"><i /><i /><i /><i /></div>
+          <div className="lp-wrap lp-hero-copy">
+            <h1><span className="lp-line"><span>See what to</span></span><span className="lp-line"><span>do next.</span></span></h1>
+            <p className="lp-sub">Upload a sales file. Get a ranked list of actions, with every number traced to your data.</p>
+            <div className="lp-cta">
+              <a className="lp-pill is-fill" href="/?auth=signup" onClick={inApp(onSignup)}>Start free</a>
+              <a className="lp-pill is-ghost" href="/?demo=1" onClick={inApp(onDemo)}>View live demo</a>
             </div>
-
-            <figure className="v2-mock" aria-label="Verd.io executive workspace, shown with the sample business file">
-              <div className="v2-mock-bar"><span>Executive Workspace</span><em>Sample business</em></div>
-              <div className="v2-mock-body">
-                <div className="v2-mock-rail" aria-hidden="true">
-                  <div className="v2-mock-brand"><b>V</b><span>Verd.io</span></div>
-                  <small>Workspace</small>
-                  <div className="is-active"><i/>Executive</div>
-                  <div><i/>Execution</div>
-                  <small>Intelligence</small>
-                  <div><i/>Predictions</div>
-                  <div><i/>Risks</div>
-                  <small>Data</small>
-                  <div><i/>Data Hub</div>
-                </div>
-                <div className="v2-mock-main">
-                  <div className="v2-mock-head">
-                    <div><small>Executive workspace</small><b>Good morning.</b></div>
-                    <svg className="v2-mock-ring" width="76" height="76" viewBox="0 0 76 76" role="img" aria-label={`Business health ${SAMPLE_HEALTH} out of 100, strong`}>
-                      <circle cx="38" cy="38" r={RING_R} fill="none" strokeWidth="7" className="v2-mock-ring-track"/>
-                      <circle cx="38" cy="38" r={RING_R} fill="none" strokeWidth="7" strokeLinecap="round" className="v2-mock-ring-arc" strokeDasharray={`${(RING_C * SAMPLE_HEALTH) / 100} ${RING_C}`} transform="rotate(-90 38 38)"/>
-                      <text x="38" y="43" textAnchor="middle" className="v2-mock-ring-num">{SAMPLE_HEALTH}</text>
-                    </svg>
-                  </div>
-                  <div className="v2-mock-brief"><small>Priority 01</small><b>Re-engage 45 at-risk or lapsed customers.</b><p>Planning estimate of about £42,011, to start this month.</p></div>
-                  <div className="v2-mock-kpis">
-                    <div><small>Total sales</small><b>£3.29m</b><span>24 months</span></div>
-                    <div><small>Next month</small><b>£163.5k</b><span>Jan 26 forecast</span></div>
-                    <div><small>Data quality</small><b>100<span> /100</span></b><span>Quality check</span></div>
-                  </div>
-                  <div className="v2-mock-chart">
-                    <div><small>Monthly sales</small><b>Jan 25 to Dec 25</b></div>
-                    <div className="v2-mock-bars" role="img" aria-label={`Monthly sales for the last 12 months, from £${SAMPLE_MIN.toLocaleString('en-GB')} to £${SAMPLE_MAX.toLocaleString('en-GB')}`}>
-                      {SAMPLE_MONTHS.map(m => <i key={m.label} style={{ height: `${Math.round((m.value / SAMPLE_MAX) * 100)}%` }}/>)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <figcaption className="v2-mock-note">Real figures from the sample business file: 720 rows, Jan 24 to Dec 25.</figcaption>
+          </div>
+          <div className="lp-stage">
+            <figure ref={glassRef} className="lp-glass" aria-label="Verd.io brief for the sample file">
+              <div className="lp-top"><span>Your brief</span><span>Data quality 100 of 100</span></div>
+              <p className="lp-brief">Re-engage 45 at-risk or lapsed customers.</p>
+              <p>Planning estimate of about £42,011, to start this month.</p>
+              <SalesChart />
             </figure>
-          </section>
-
-          <ul className="v2-proof" aria-label="Verd.io product qualities">
-            <li>Decision-led analytics</li>
-            <li>Explainable forecasts</li>
-            <li>Connected data</li>
-            <li>Executive reporting</li>
-          </ul>
-
-          <section id="product" className="v2-section is-centered">
-            <div className="v2-section-head">
-              <p className="v2-pill">Built for business decisions</p>
-              <h2>One workspace from raw data to accountable action.</h2>
-              <p className="v2-sub">Verd.io brings the analytical workflow together so leaders can move from evidence to execution without switching tools.</p>
-            </div>
-            <ul className="v2-land-ledger is-panel">
-              <li><span className="v2-k">Data hub</span><div><h3>Connect business data</h3><p>Upload sales, stock, customer and finance files together. Verd.io identifies governed relationships across them.</p></div></li>
-              <li><span className="v2-k">Decision intelligence</span><div><h3>See what matters</h3><p>Receive prioritised risks, opportunities and recommendations grounded in your actual operating data.</p></div></li>
-              <li><span className="v2-k">Predictions</span><div><h3>Plan what comes next</h3><p>Use forecasts and scenarios to prepare inventory, capacity and commercial plans with confidence.</p></div></li>
+            <p className="lp-src">From the built-in sample file: 720 rows, Jan 24 to Dec 25.</p>
+            <ul className="lp-bubbles" aria-label="What Verd.io does">
+              <li className="lp-bub"><span className="lp-orb">{Icon.check}</span>Data check</li>
+              <li className="lp-bub"><span className="lp-orb">{Icon.list}</span>Ranked actions</li>
+              <li className="lp-bub"><span className="lp-orb">{Icon.trend}</span>Forecast</li>
             </ul>
-          </section>
+          </div>
+        </section>
 
-          <section id="how-it-works" className="v2-section">
-            <div>
-              <p className="v2-pill">How it works</p>
-              <h2>From spreadsheet to executive brief in minutes.</h2>
+        <section id="how" className="lp-sec lp-light">
+          <div className="lp-wrap">
+            <Reveal as="h2" className="lp-fade">Your spreadsheet. <span>Finally readable.</span></Reveal>
+            <Reveal as="p" className="lp-lead lp-fade">Three questions every owner has, answered from your own file in minutes.</Reveal>
+            <div className="lp-bento">
+              <Reveal as="article" className="lp-tile"><span className="lp-orb">{Icon.check}</span><div><h3>Can I trust this file?</h3><p>Rows found, what was left out and why, and a data quality score. Before anything else.</p></div></Reveal>
+              <Reveal as="article" className="lp-tile is-dark d1"><span className="lp-orb">{Icon.list}</span><div><h3>What should I do first?</h3><p>Actions ranked by impact, each with a planning estimate and the columns it came from.</p></div></Reveal>
+              <Reveal as="article" className="lp-tile d2"><span className="lp-orb">{Icon.trend}</span><div><h3>What happens next month?</h3><p>A forecast built from your own sales history.</p></div></Reveal>
             </div>
-            <ol className="v2-land-ledger is-numbered">
-              <li><span className="v2-n">01</span><div><h3>Upload your data</h3><p>Use one file or connect multiple organisational datasets.</p></div></li>
-              <li><span className="v2-n">02</span><div><h3>Confirm the context</h3><p>Review detected roles, primary sources and data relationships.</p></div></li>
-              <li><span className="v2-n">03</span><div><h3>Act on the evidence</h3><p>Explore KPIs, forecasts, risks and recommended actions.</p></div></li>
-            </ol>
-          </section>
+          </div>
+        </section>
 
-          <section id="early-access" className="v2-access">
-            <div>
-              <p className="v2-pill">Early access</p>
-              <h2>Use the complete Verd.io workspace free.</h2>
-              <p>Explore the product, analyse your business data and save decision workspaces at no cost during early access. Paid subscriptions will be introduced later with clear notice.</p>
-              <ul className="v2-assure">
-                <li>Full analytical workspace</li>
-                <li>AI Advisor and forecasts</li>
-                <li>Reports and saved projects</li>
-              </ul>
+        <section id="numbers" className="lp-sec">
+          <div className="lp-wrap">
+            <Reveal as="h2" className="lp-fade">The sample file, <span className="lp-soft">in numbers.</span></Reveal>
+            <ul ref={ledgerRef} className={`lp-ledger${ledgerSeen ? " in" : ""}`}>
+              <li><span>Total sales across 24 months</span><b><CountUp to={3.29} decimals={2} prefix="£" suffix="m" play={ledgerSeen} /></b></li>
+              <li><span>Forecast for January 26</span><b><CountUp to={163.5} decimals={1} prefix="£" suffix="k" play={ledgerSeen} /></b></li>
+              <li><span>Business health score</span><b><CountUp to={95} decimals={0} play={ledgerSeen} /></b></li>
+              <li><span>Rows read, none guessed</span><b><CountUp to={720} decimals={0} play={ledgerSeen} /></b></li>
+            </ul>
+            <p className="lp-note">Every figure comes from the built-in sample file, not from a customer.</p>
+          </div>
+        </section>
+
+        <section className="lp-sec lp-light">
+          <div className="lp-wrap">
+            <Reveal as="h2" className="lp-fade">File to decision. <span>Three steps.</span></Reveal>
+            <Reveal as="ol" className="lp-steps">
+              <li><b aria-hidden="true">1</b><h3>Upload</h3><p>CSV, Excel, TSV or JSON. One file is enough.</p></li>
+              <li><b aria-hidden="true">2</b><h3>Check</h3><p>Confirm the columns Verd.io detected and read the data check.</p></li>
+              <li><b aria-hidden="true">3</b><h3>Act</h3><p>Start with the top action. Every figure names its source column.</p></li>
+            </Reveal>
+          </div>
+        </section>
+
+        <section id="free" className="lp-sec lp-final">
+          <div className="lp-wrap">
+            <Reveal as="h2" className="lp-fade">Free while we are<br />in early access.</Reveal>
+            <p className="lp-sub">The full workspace, forecasts, AI Advisor, reports and saved projects. No card. Notice before any paid plan.</p>
+            <div className="lp-cta">
+              <a className="lp-pill is-fill" href="/?auth=signup" onClick={inApp(onSignup)}>Create free account</a>
+              <a className="lp-pill is-ghost" href="/?demo=1" onClick={inApp(onDemo)}>View live demo</a>
             </div>
-            <aside className="v2-plan" aria-label="Early access plan">
-              <span className="v2-land-tag">Early access plan</span>
-              <div className="v2-price">Free</div>
-              <span className="v2-land-tag">No payment card required</span>
-              <button type="button" className="v2-btn is-block" onClick={onSignup}>Create free account <ArrowRight size={16} aria-hidden="true"/></button>
-              <button type="button" className="v2-link-button is-center" onClick={onDemo}>Or view the live demo</button>
-            </aside>
-          </section>
-
-          <section className="v2-twin" aria-label="Privacy and explainability">
-            <div><h3>Private by design</h3><p>Your workspace is protected by authenticated access and row-level data controls.</p></div>
-            <div><h3>Explainable by default</h3><p>Recommendations retain supporting evidence, assumptions and source context.</p></div>
-          </section>
-        </div>
+          </div>
+        </section>
       </main>
 
-      <footer className="v2-footer">
-        <div className="v2-wrap v2-footer-inner">
-          <span className="v2-brand"><span className="v2-brand-chip" aria-hidden="true">V</span><span className="v2-mark">Verd<i>.</i>io</span></span>
-          <p>Decision intelligence for growing organisations.</p>
-          <div className="v2-footer-actions">
-            <button type="button" className="v2-link-button" onClick={onLogin}>Log in</button>
-            <button type="button" className="v2-link-button" onClick={onSignup}>Create account</button>
+      <footer className="lp-foot">
+        <div className="lp-wrap">
+          <Wordmark />
+          <div className="lp-foot-actions">
+            <button type="button" className="lp-textbtn" onClick={onLogin}>Log in</button>
+            <button type="button" className="lp-textbtn" onClick={onSignup}>Create account</button>
           </div>
         </div>
       </footer>

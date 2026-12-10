@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
 import { AuthProvider } from "../lib/auth/AuthContext";
+import { initTheme } from "../lib/theme";
+
+initTheme(); // before the first render, so a remembered mode never flashes the other one
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

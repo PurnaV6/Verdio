@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://verdio-seven.vercel.app/sitemap.xml

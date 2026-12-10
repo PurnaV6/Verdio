@@ -1,0 +1,90 @@
+{
+  "updated_at": "2026-12-08T23:30:00Z",
+  "pending_approval": [
+    {
+      "id": "plan-2026-12-08-free-launch",
+      "title": "Get Free launch-ready: sync, baseline, then launch blockers",
+      "summary": "<b>Waiting for your approval.</b> Phase 0 runs four independent tasks at the same time: legal pages onto main (developer), AI path review (cto), baseline checks (tester), roster and CLAUDE.md (hr). Phase 1 then covers delete-my-data, Free limits, upload template, feedback and analytics, a 10-dataset test set and error monitoring. Full detail in .claude/agents/BACKLOG.md."
+    }
+  ],
+  "resolved_plans": [
+    {
+      "id": "plan-2026-10-09-light-console",
+      "title": "Build the light analyst console (blue accent), with charts and the story strip",
+      "outcome": "go",
+      "summary": "<b>Approved and delivered.</b> The console look, charts and story strip are on main."
+    },
+    {
+      "id": "plan-2026-10-08-analytics-story",
+      "title": "Fix the issues and make Verd.io tell the story of the data",
+      "outcome": "go",
+      "pr_url": "https://github.com/PurnaV6/Verdio/pull/33",
+      "summary": "<b>Merged.</b> The story, Listen, what-changed and AI-help work is on main."
+    },
+    {
+      "id": "plan-2026-10-08-verdio-redesign",
+      "title": "Redesign the Verd.io landing page and workspace",
+      "outcome": "go",
+      "pr_url": "https://github.com/PurnaV6/Verdio/pull/30",
+      "summary": "<b>Merged.</b> Replaced by the console look."
+    }
+  ],
+  "agents": [
+    {
+      "id": "ceo",
+      "label": "CEO",
+      "status": "done",
+      "current_task": null,
+      "last_updated": "2026-12-08T23:30:00Z",
+      "note": "Backlog drafted. Waiting for the user's approval."
+    },
+    {
+      "id": "business-manager",
+      "label": "Business Manager",
+      "status": "idle",
+      "current_task": null,
+      "last_updated": "2026-12-08T23:30:00Z",
+      "note": "Next: Free limits spec (1.4), after approval."
+    },
+    {
+      "id": "cto",
+      "label": "CTO",
+      "status": "idle",
+      "current_task": null,
+      "last_updated": "2026-12-08T23:30:00Z",
+      "note": "Next: AI path review (0.2), after approval."
+    },
+    {
+      "id": "developer",
+      "label": "Developer",
+      "status": "idle",
+      "current_task": null,
+      "last_updated": "2026-12-08T23:30:00Z",
+      "note": "Next: legal pages onto main (0.1), after approval."
+    },
+    {
+      "id": "tester",
+      "label": "Tester",
+      "status": "idle",
+      "current_task": null,
+      "last_updated": "2026-12-08T23:30:00Z",
+      "note": "Next: baseline checks on main (0.3), after approval."
+    },
+    {
+      "id": "cfo",
+      "label": "CFO",
+      "status": "idle",
+      "current_task": null,
+      "last_updated": "2026-12-08T23:30:00Z",
+      "note": "Next: Free limits cost model (1.5). Earlier AI model options recommendation still stands."
+    },
+    {
+      "id": "hr",
+      "label": "HR",
+      "status": "idle",
+      "current_task": null,
+      "last_updated": "2026-12-08T23:30:00Z",
+      "note": "Next: commit the roster and add CLAUDE.md (0.4), after approval."
+    }
+  ]
+}

@@ -6,3 +6,6 @@ dist/
 *.log
 .vercel
 .env*
+
+.claude/worktrees/
+.claude/settings.local.json

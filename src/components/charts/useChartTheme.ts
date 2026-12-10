@@ -11,12 +11,15 @@ function readTheme(): ChartTheme {
 export function useChartTheme(): ChartTheme {
   const [theme, setTheme] = useState<ChartTheme>(readTheme);
   useEffect(() => {
-    const observer = new MutationObserver(() => {
+    const update = () => {
       const next = readTheme();
       setTheme(prev => (themeKey(prev) === themeKey(next) ? prev : next));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent'] });
-    return () => observer.disconnect();
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-accent', 'data-theme'] });
+    const device = window.matchMedia?.('(prefers-color-scheme: dark)');
+    device?.addEventListener('change', update);
+    return () => { observer.disconnect(); device?.removeEventListener('change', update); };
   }, []);
   return theme;
 }
