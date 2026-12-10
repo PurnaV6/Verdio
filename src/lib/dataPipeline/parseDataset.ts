@@ -1,6 +1,6 @@
 import Papa from "papaparse";
 import { locateHeader, rowsToTable, sheetRows, usedBounds } from "./excelCells";
-import { datasetDisplayName, excelSizeError, loadWorkbook, workbookUses1904 } from "./workbook";
+import { datasetDisplayName, excelSizeError, loadWorkbook, MAX_TOTAL_ROWS, workbookUses1904 } from "./workbook";
 import type { ParsedDataset, ParseError, RawRow } from "../../types/dataPipeline";
 
 /* ================================================================
@@ -13,6 +13,7 @@ import type { ParsedDataset, ParseError, RawRow } from "../../types/dataPipeline
    ================================================================ */
 
 export const MAX_FILE_BYTES = 100 * 1024 * 1024; // 100MB — raised from 25MB; still client-side/in-browser processing, see note below
+export const MAX_COLUMNS = 1_000;
 
 export type ParseResult =
   | { ok: true;  data: ParsedDataset }
@@ -113,6 +114,13 @@ export async function parseDataset(file: File, sheet?: string): Promise<ParseRes
 
     if (!rawRows.length) {
       return { ok: false, error: { code: 'NO_ROWS', message: 'No data rows were found in this file.' } };
+    }
+
+    if (rawRows.length > MAX_TOTAL_ROWS) {
+      return { ok: false, error: { code: 'TOO_LARGE', message: `This file has more than ${MAX_TOTAL_ROWS.toLocaleString('en-GB')} rows. Please split it into smaller files.` } };
+    }
+    if (Object.keys(rawRows[0]).length > MAX_COLUMNS) {
+      return { ok: false, error: { code: 'TOO_LARGE', message: `This file has more than ${MAX_COLUMNS.toLocaleString('en-GB')} columns. Remove the columns you do not need and upload it again.` } };
     }
 
     const { rows, headers } = normaliseHeaders(rawRows);

@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ElementType, type ReactNode } from "react";
 import "./landing.css";
 
@@ -94,6 +95,13 @@ function SalesChart() {
   );
 }
 
+/** A real link that stays in the app on a plain click; new-tab and modified clicks behave as links. */
+const inApp = (go: () => void) => (event: MouseEvent) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  go();
+};
+
 function Wordmark() {
   return <span className="lp-mark"><b>Verd.</b><i>io</i></span>;
 }
@@ -161,14 +169,14 @@ export default function LandingPage({ onDemo, onLogin, onSignup }: LandingPagePr
             <h1><span className="lp-line"><span>See what to</span></span><span className="lp-line"><span>do next.</span></span></h1>
             <p className="lp-sub">Upload a sales file. Get a ranked list of actions, with every number traced to your data.</p>
             <div className="lp-cta">
-              <button type="button" className="lp-pill is-fill" onClick={onSignup}>Start free</button>
-              <button type="button" className="lp-pill is-ghost" onClick={onDemo}>View live demo</button>
+              <a className="lp-pill is-fill" href="/?auth=signup" onClick={inApp(onSignup)}>Start free</a>
+              <a className="lp-pill is-ghost" href="/?demo=1" onClick={inApp(onDemo)}>View live demo</a>
             </div>
           </div>
           <div className="lp-stage">
             <figure ref={glassRef} className="lp-glass" aria-label="Verd.io brief for the sample file">
               <div className="lp-top"><span>Your brief</span><span>Data quality 100 of 100</span></div>
-              <h3>Re-engage 45 at-risk or lapsed customers.</h3>
+              <p className="lp-brief">Re-engage 45 at-risk or lapsed customers.</p>
               <p>Planning estimate of about £42,011, to start this month.</p>
               <SalesChart />
             </figure>
@@ -222,8 +230,8 @@ export default function LandingPage({ onDemo, onLogin, onSignup }: LandingPagePr
             <Reveal as="h2" className="lp-fade">Free while we are<br />in early access.</Reveal>
             <p className="lp-sub">The full workspace, forecasts, AI Advisor, reports and saved projects. No card. Notice before any paid plan.</p>
             <div className="lp-cta">
-              <button type="button" className="lp-pill is-fill" onClick={onSignup}>Create free account</button>
-              <button type="button" className="lp-pill is-ghost" onClick={onDemo}>View live demo</button>
+              <a className="lp-pill is-fill" href="/?auth=signup" onClick={inApp(onSignup)}>Create free account</a>
+              <a className="lp-pill is-ghost" href="/?demo=1" onClick={inApp(onDemo)}>View live demo</a>
             </div>
           </div>
         </section>
