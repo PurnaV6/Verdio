@@ -46,10 +46,10 @@
   font-family: var(--v-font-body);
   color: var(--vc-ink);
   background: var(--vc-bg);
-  color-scheme: dark;
+  color-scheme: light;
   font-synthesis: none;
 
-  /* ==== Verd.io palette: the ONE source of truth. Black, white and grey with a copper io, dark. ====
+  /* ==== Verd.io palette: the ONE source of truth. Black, white and grey with a copper io, with a light and a dark mode. ====
      ACCENT TRIO: the three values below are the only place the brand accent is defined.
      Brand blue is #0a66c2. --vc-accent-2 is the lighter blue used for chart marks and is a
      little deeper than the brand's #4da3f7 so it keeps 3:1 against white panels.
@@ -57,18 +57,18 @@
      data-accent="green" / "violet" on <html> with setAccent() from src/lib/theme.ts):
        green : --vc-accent #1F7A5C; --vc-accent-2 #4DAA8A; --vc-accent-tint #E5F3EE;
        violet: --vc-accent #6D4AE0; --vc-accent-2 #9D84F0; --vc-accent-tint #EFEAFC; */
-  --vc-accent: #F5F5F7;
-  --vc-accent-2: #D98B5F;
-  --vc-accent-tint: #1C1C1F;
+  --vc-accent: #1D1D1F;
+  --vc-accent-2: #B4582A;
+  --vc-accent-tint: #EEEEF1;
   /* Neutrals and states (never switched by the accent). The state colours are contrast-checked: do not edit. */
-  --vc-bg: #000000;
-  --vc-panel: #0E0E10;
-  --vc-line: #29292D;
-  --vc-ink: #F5F5F7;
-  --vc-muted: #A1A1A6;
-  --vc-ok: #6FCF97;
-  --vc-watch: #E8B04B;
-  --vc-risk: #FF8A80;
+  --vc-bg: #F5F5F7;
+  --vc-panel: #FFFFFF;
+  --vc-line: #E8E8ED;
+  --vc-ink: #1D1D1F;
+  --vc-muted: #6E6E73;
+  --vc-ok: #17803D;
+  --vc-watch: #9A5B00;
+  --vc-risk: #C0352B;
   /* Derived from the tokens above, never a new colour. */
   --vc-accent-line: color-mix(in srgb, var(--vc-accent) 24%, var(--vc-panel));
   --vc-hover: color-mix(in srgb, var(--vc-accent) 5%, var(--vc-panel));
@@ -90,14 +90,15 @@
   --v-muted: var(--vc-muted);
   --v-rule: var(--vc-line);
   --v-verd: var(--vc-accent);
-  --v-verd-ink: #000000;
+  --v-verd-ink: #FFFFFF;
   --v-tide: var(--vc-accent); /* only used for focus rings, which need the stronger accent */
   --v-oxide: var(--vc-risk);
-  /* Wordmark pair, the same as the landing page. */
-  --v-mark-a: #FFFFFF;
+  /* Wordmark pair: the chosen copper for the logo; --v-copper-text is the deeper shade for small text on white. */
+  --v-mark-a: #1D1D1F;
   --v-mark-b: #D98B5F;
-  --v-font-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --v-font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --v-copper-text: #B4582A;
+  --v-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "IBM Plex Sans", system-ui, sans-serif;
+  --v-font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "IBM Plex Sans", system-ui, sans-serif;
   --v-font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 html[data-accent="green"] { --vc-accent: #1F7A5C; --vc-accent-2: #4DAA8A; --vc-accent-tint: #E5F3EE; }
@@ -377,7 +378,7 @@ button { cursor: pointer; }
 .v2-view-head h1 { font: 600 clamp(30px, 3.6vw, 40px)/1.1 var(--v-font-display); letter-spacing: -.025em; }
 .v2-view-head h1 span { color: var(--v-verd); }
 .v2-view-head p:last-child { margin-top: 6px; font-size: 15px; color: var(--v-muted); }
-.v2-eyebrow { margin-bottom: 8px; font: 600 11px/1.3 var(--v-font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--v-mark-b); }
+.v2-eyebrow { margin-bottom: 8px; font: 600 11px/1.3 var(--v-font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--v-copper-text); }
 .v2-tag { font-family: var(--v-font-body); font-size: 12.5px; line-height: 1.45; color: var(--v-muted); }
 .v2-tag b { font: 500 11.5px/1.4 var(--v-font-data); color: var(--v-verd); }
 .v2-muted { color: var(--v-muted); }
@@ -641,21 +642,11 @@ button { cursor: pointer; }
 .v2-entry-mark b { font-weight: inherit; color: var(--v-mark-a); }
 .v2-entry-mark i { font-style: normal; color: var(--v-mark-b); }
 
-/* Sign-in and sign-up are dark, to follow on from the black landing page. Only tokens change here, so every
-   v2-auth- rule below recolours itself. Copper #D98B5F is 7.8:1 on black; the control line is 3:1 on the panel. */
-.v2-entry-shell.is-dark {
-  --vc-accent: #D98B5F; --vc-accent-tint: color-mix(in srgb, #D98B5F 12%, #0C0C0D); --vc-accent-line: color-mix(in srgb, #D98B5F 34%, #0C0C0D);
-  --vc-control-line: #6E6E73; --vc-card-shadow: none;
-  --v-paper: #000000; --v-sheet: #0C0C0D; --v-ink: #F5F5F7; --v-muted: #A1A1A6; --v-rule: #2A2A2D;
-  --v-verd: #D98B5F; --v-verd-ink: #000000; --v-tide: #D98B5F; --v-oxide: #FF9B8F;
-  --v-mark-a: #FFFFFF; --v-mark-b: #D98B5F;
-  color-scheme: dark;
-}
 .v2-entry-head { margin-bottom: 28px; }
 .v2-entry-head.is-split { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px; }
 .v2-entry-head.is-split > div { flex: 1 1 420px; min-width: 0; }
 .v2-entry-title { font: 600 clamp(34px, 5.4vw, 52px)/1.06 var(--v-font-display); letter-spacing: -.028em; text-wrap: balance; }
-.v2-entry-title em { font-style: normal; color: var(--v-mark-b); }
+.v2-entry-title em { font-style: normal; color: var(--v-copper-text); }
 .v2-entry-title.is-compact { font-size: clamp(28px, 4vw, 38px); line-height: 1.12; }
 .v2-entry-lede { max-width: 56ch; margin-top: 14px; font-size: 16px; color: var(--v-muted); }
 .v2-entry-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--vc-accent-line); border-radius: var(--vc-r-pill); color: var(--v-verd); background: var(--vc-accent-tint); font: 600 12.5px/1.3 var(--v-font-body); white-space: nowrap; }
@@ -1137,3 +1128,116 @@ button { cursor: pointer; }
 @media (pointer: coarse) {
   .v2-entry-shell .v2-link-button, .v2-auth-back { min-height: 44px; }
 }
+
+/* ---------- Product-site finish: airy light canvas, borderless cards, pills, black feature tiles ---------- */
+.v2-view { font-size: 16px; }
+.v2-view-head h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.05; letter-spacing: -.035em; font-weight: 700; }
+.app-main .v2-panel, .app-main .v2-fig, .app-main .v2-ov-panel, .app-main .v2-ov-tile, .app-main .v2-chart-item,
+.app-main .v2-ledger > li, .app-main .v2-table-wrap, .app-main .v2-op-verdict, .app-main .v2-advisor { border-color: transparent; border-radius: 22px; }
+.app-main .v2-panel, .app-main .v2-fig, .app-main .v2-ov-panel, .app-main .v2-ov-tile { padding: 26px 28px; }
+.v2-btn, .v2-op-btn, .header-action, .v2-tabs, .v2-tabs button, .v2-rail-link, .v2-rail .v2-btn { border-radius: var(--vc-r-pill); }
+.app-shell .app-header, .app-shell .v2-rail { background: color-mix(in srgb, var(--vc-panel) 70%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+
+/* The headline insight is a black tile; only tokens change, so everything inside recolours itself. */
+.v2-ov-story {
+  --vc-bg: #1C1C1F; --v-paper: #1C1C1F; --vc-panel: #000000; --vc-line: #2C2C30; --vc-ink: #F5F5F7; --vc-muted: #A1A1A6;
+  --vc-accent: #F5F5F7; --vc-accent-tint: #1C1C1F; --vc-accent-line: #3A3A3F;
+  --vc-ok: #6FCF97; --vc-watch: #E8B04B; --vc-risk: #FF8A80;
+  --v-sheet: #000000; --v-rule: #2C2C30; --v-ink: #F5F5F7; --v-muted: #A1A1A6;
+  --v-verd: #F5F5F7; --v-verd-ink: #000000; --v-tide: #D98B5F;
+  color: var(--vc-ink);
+}
+.app-main .v2-ov-story { padding: 36px 40px; border: 1px solid var(--glass-edge); border-radius: 28px; }
+@media (max-width: 640px) { .app-main .v2-ov-story { padding: 24px 20px; } }
+
+/* ---------- Dark mode ----------
+   Follows the device unless <html data-theme> says otherwise (see src/lib/theme.ts). Only tokens change.
+   The two blocks must stay identical: one for the device setting, one for the visitor's choice. */
+:root { --glass-edge: rgba(255, 255, 255, .85); --glass-shine: rgba(255, 255, 255, .9); --glass-fill: rgba(255, 255, 255, .66); --orb-a: rgba(217, 139, 95, .24); --orb-b: rgba(29, 29, 31, .08); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --vc-accent: #F5F5F7; --vc-accent-2: #D98B5F; --vc-accent-tint: #26262A;
+    --vc-bg: #000000; --vc-panel: #121214; --vc-line: #2C2C31; --vc-ink: #F5F5F7; --vc-muted: #A1A1A6;
+    --vc-ok: #6FCF97; --vc-watch: #E8B04B; --vc-risk: #FF8A80;
+    --vc-accent-line: color-mix(in srgb, #F5F5F7 24%, #121214);
+    --vc-hover: color-mix(in srgb, #F5F5F7 8%, #121214);
+    --vc-control-line: #6E6E73;
+    --vc-pop-shadow: 0 18px 50px rgba(0, 0, 0, .7);
+    --v-verd-ink: #000000;
+    --v-mark-a: #FFFFFF; --v-copper-text: #D98B5F;
+    --glass-edge: rgba(255, 255, 255, .14); --glass-shine: rgba(255, 255, 255, .10); --glass-fill: rgba(30, 30, 34, .62); --orb-a: rgba(217, 139, 95, .30); --orb-b: rgba(255, 255, 255, .10);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --vc-accent: #F5F5F7; --vc-accent-2: #D98B5F; --vc-accent-tint: #26262A;
+  --vc-bg: #000000; --vc-panel: #121214; --vc-line: #2C2C31; --vc-ink: #F5F5F7; --vc-muted: #A1A1A6;
+  --vc-ok: #6FCF97; --vc-watch: #E8B04B; --vc-risk: #FF8A80;
+  --vc-accent-line: color-mix(in srgb, #F5F5F7 24%, #121214);
+  --vc-hover: color-mix(in srgb, #F5F5F7 8%, #121214);
+  --vc-control-line: #6E6E73;
+  --vc-pop-shadow: 0 18px 50px rgba(0, 0, 0, .7);
+  --v-verd-ink: #000000;
+  --v-mark-a: #FFFFFF; --v-copper-text: #D98B5F;
+  --glass-edge: rgba(255, 255, 255, .14); --glass-shine: rgba(255, 255, 255, .10); --glass-fill: rgba(30, 30, 34, .62); --orb-a: rgba(217, 139, 95, .30); --orb-b: rgba(255, 255, 255, .10);
+}
+
+/* ---------- Glass, bubbles and motion ---------- */
+.app-shell, .v2-entry-shell { position: relative; isolation: isolate; }
+.app-shell::before, .app-shell::after, .v2-entry-shell::before, .v2-entry-shell::after {
+  content: ""; position: fixed; z-index: -1; border-radius: 50%; pointer-events: none; filter: blur(6px);
+}
+.app-shell::before, .v2-entry-shell::before { width: 52vw; height: 52vw; top: -18vw; right: -14vw; background: radial-gradient(circle at 35% 35%, var(--orb-a), transparent 66%); animation: v2-drift 22s ease-in-out infinite alternate; }
+.app-shell::after, .v2-entry-shell::after { width: 44vw; height: 44vw; bottom: -16vw; left: 8vw; background: radial-gradient(circle at 60% 40%, var(--orb-b), transparent 66%); animation: v2-drift 28s ease-in-out infinite alternate-reverse; }
+.app-shell { background: var(--vc-bg); }
+
+/* Frosted cards: translucent enough to catch the bubbles, opaque enough to keep text contrast. */
+.app-main .v2-panel, .app-main .v2-fig, .app-main .v2-ov-panel, .app-main .v2-ov-tile, .app-main .v2-chart-item,
+.app-main .v2-ledger > li, .app-main .v2-table-wrap, .app-main .v2-op-verdict, .app-main .v2-advisor,
+.v2-entry-shell .v2-auth-panel, .v2-entry-shell .v2-entry-drop {
+  background: var(--glass-fill); border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 20px 40px -30px rgba(0, 0, 0, .45);
+}
+.v2-entry-shell .v2-entry-drop { border-style: dashed; border-color: var(--vc-control-line); }
+
+/* Glass icon bubbles */
+.v2-rail-icon, .v2-entry-drop-icon, .header-icon {
+  border-radius: 50%; border: 1px solid var(--glass-edge);
+  background: radial-gradient(circle at 30% 25%, var(--glass-shine), var(--vc-accent-tint) 72%);
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 6px 14px -8px rgba(0, 0, 0, .45);
+  transition: transform .45s cubic-bezier(.16, 1, .3, 1), box-shadow .45s cubic-bezier(.16, 1, .3, 1);
+}
+.v2-rail-link:hover .v2-rail-icon, .v2-entry-drop:hover .v2-entry-drop-icon { transform: scale(1.12); box-shadow: inset 0 1px 0 var(--glass-shine), 0 8px 18px -6px color-mix(in srgb, #D98B5F 60%, transparent); }
+.v2-rail-link.is-active .v2-rail-icon { color: #000000; background: radial-gradient(circle at 30% 25%, #F3C3A4, #D98B5F 70%); }
+
+/* Page and card entrances. ErrorBoundary is keyed by page, so these replay on every page change. */
+.app-main .v2-view > * { animation: v2-rise .6s cubic-bezier(.16, 1, .3, 1) backwards; }
+.app-main .v2-view > *:nth-child(2) { animation-delay: .06s; }
+.app-main .v2-view > *:nth-child(3) { animation-delay: .12s; }
+.app-main .v2-view > *:nth-child(4) { animation-delay: .18s; }
+.app-main .v2-view > *:nth-child(n+5) { animation-delay: .24s; }
+.v2-entry-col > * { animation: v2-rise .7s cubic-bezier(.16, 1, .3, 1) backwards; }
+.v2-entry-col > *:nth-child(2) { animation-delay: .08s; }
+.v2-entry-col > *:nth-child(3) { animation-delay: .16s; }
+.app-main .v2-ov-panel, .app-main .v2-ov-tile, .app-main .v2-fig { transition: box-shadow .45s cubic-bezier(.16, 1, .3, 1), border-color .45s ease; }
+.app-main .v2-ov-panel:hover, .app-main .v2-ov-tile:hover, .app-main .v2-fig:hover { border-color: color-mix(in srgb, #D98B5F 55%, transparent); box-shadow: inset 0 1px 0 var(--glass-shine), 0 24px 44px -26px color-mix(in srgb, #D98B5F 55%, transparent); }
+@keyframes v2-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes v2-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-6vw, 5vh, 0) scale(1.12); } }
+
+/* Light/dark switch */
+.theme-toggle { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer; color: inherit; border: 1px solid var(--glass-edge); background: var(--glass-fill); box-shadow: inset 0 1px 0 var(--glass-shine), 0 6px 14px -8px rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+.theme-toggle:hover { transform: rotate(18deg) scale(1.08); }
+.theme-toggle:focus-visible { outline: 2px solid #D98B5F; outline-offset: 2px; }
+.theme-toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.v2-entry-shell > .theme-toggle { position: fixed; top: 16px; right: 16px; z-index: 5; }
+@media (pointer: coarse) { .theme-toggle { width: 44px; height: 44px; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
+
+/* Logo mark before the name (src/components/BrandMark.tsx). */
+.brand-mark { display: inline-block; flex: none; width: 1.45em; height: 1.45em; margin-right: .42em; vertical-align: -.4em; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .25)); }

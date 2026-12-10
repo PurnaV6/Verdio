@@ -1,6 +1,8 @@
 import type { MouseEvent } from 'react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ElementType, type ReactNode } from "react";
 import "./landing.css";
+import { ThemeToggle } from "../ThemeToggle";
+import { BrandMark } from "../BrandMark";
 
 type LandingPageProps = {
   onDemo: () => void;
@@ -103,7 +105,7 @@ const inApp = (go: () => void) => (event: MouseEvent) => {
 };
 
 function Wordmark() {
-  return <span className="lp-mark"><b>Verd.</b><i>io</i></span>;
+  return <span className="lp-mark"><BrandMark /><b>Verd.</b><i>io</i></span>;
 }
 
 export default function LandingPage({ onDemo, onLogin, onSignup }: LandingPageProps) {
@@ -157,6 +159,7 @@ export default function LandingPage({ onDemo, onLogin, onSignup }: LandingPagePr
             <a href="#free">Early access</a>
           </nav>
           <div className="lp-nav-actions">
+            <ThemeToggle />
             <button type="button" className="lp-textbtn" onClick={onLogin}>Log in</button>
             <button type="button" className="lp-pill is-fill is-sm" onClick={onSignup}>Start free</button>
           </div>
@@ -165,6 +168,7 @@ export default function LandingPage({ onDemo, onLogin, onSignup }: LandingPagePr
 
       <main id="lp-main">
         <section ref={heroRef} className="lp-hero">
+          <div className="lp-float" aria-hidden="true"><i /><i /><i /><i /></div>
           <div className="lp-wrap lp-hero-copy">
             <h1><span className="lp-line"><span>See what to</span></span><span className="lp-line"><span>do next.</span></span></h1>
             <p className="lp-sub">Upload a sales file. Get a ranked list of actions, with every number traced to your data.</p>

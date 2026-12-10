@@ -4,32 +4,37 @@ Describes the system as built. Source of truth: `src/app/index.css` (tokens and 
 rules) and `src/components/marketing/landing.css` (public landing page).
 
 Black, white and grey, with copper `#D98B5F` as the one brand colour, mostly on the "io".
-The owner chose this ("Monolith, white and copper", December 2026). Landing page, sign-in
-and workspace are all dark. It should read as a considered product site, not a dashboard
-template: large type, plenty of space, one accent used sparingly.
+The owner chose this ("Monolith, white and copper", December 2026) and asked for a light and
+a dark mode, glass icons and bubbles, and smooth transitions. Both modes must stay clearly
+readable. It should read as a considered product site, not a dashboard template.
+
+## Modes
+
+Pages follow the device. The round switch (`src/components/ThemeToggle.tsx`) overrides it and
+is remembered; `initTheme` in `src/lib/theme.ts` applies the choice before the first render,
+because the Content-Security-Policy forbids an inline script. `<html data-theme>` holds it.
+Only tokens change between modes: the two dark blocks (device setting and visitor choice) must
+stay identical.
 
 ## Colors
 
 Tokens are defined on `:root` in `src/app/index.css`. Use tokens, not hex literals.
 
-| Token | Value | Role |
-| --- | --- | --- |
-| `--vc-bg` (`--v-paper`) | `#000000` | Page canvas |
-| `--vc-panel` (`--v-sheet`) | `#0E0E10` | Cards, rail, top bar |
-| `--vc-line` (`--v-rule`) | `#29292D` | Borders and row rules |
-| `--vc-ink` (`--v-ink`) | `#F5F5F7` | Text and headings |
-| `--vc-muted` (`--v-muted`) | `#A1A1A6` | Secondary text |
-| `--vc-accent` (`--v-verd`, `--v-tide`) | `#F5F5F7` | Primary action (black text on it), focus ring, primary chart series |
-| `--vc-accent-2` | `#D98B5F` | Copper: secondary chart marks |
-| `--vc-accent-tint` | `#1C1C1F` | Active and tinted fills |
-| `--v-verd-ink` | `#000000` | Text on an accent fill |
-| `--vc-ok` | `#6FCF97` | State "ok" |
-| `--vc-watch` | `#E8B04B` | State "watch" |
-| `--vc-risk` (`--v-oxide`) | `#FF8A80` | State "risk" and errors |
-| `--v-mark-a` / `--v-mark-b` | `#FFFFFF` / `#D98B5F` | Wordmark pair; also eyebrows and title highlights |
+| Token | Light | Dark | Role |
+| --- | --- | --- | --- |
+| `--vc-bg` (`--v-paper`) | `#F5F5F7` | `#000000` | Page canvas |
+| `--vc-panel` (`--v-sheet`) | `#FFFFFF` | `#121214` | Cards, rail, top bar |
+| `--vc-line` (`--v-rule`) | `#E8E8ED` | `#2C2C31` | Borders and row rules |
+| `--vc-ink` (`--v-ink`) | `#1D1D1F` | `#F5F5F7` | Text and headings |
+| `--vc-muted` (`--v-muted`) | `#6E6E73` | `#A1A1A6` | Secondary text |
+| `--vc-accent` | `#1D1D1F` | `#F5F5F7` | Primary action, focus ring, first chart series |
+| `--vc-accent-2` | `#B4582A` | `#D98B5F` | Copper: secondary chart marks |
+| `--vc-ok` / `--vc-watch` / `--vc-risk` | `#17803D` `#9A5B00` `#C0352B` | `#6FCF97` `#E8B04B` `#FF8A80` | States |
+| `--glass-fill` / `--glass-edge` / `--glass-shine` | white, translucent | graphite, translucent | Frosted surfaces |
+| `--orb-a` / `--orb-b` | copper / grey tint | copper / white tint | Background bubbles |
 
-The landing page defines its own `--m1`, `--m2`, `--ink` and `--mute` under `.lp`, with
-one light grey section for contrast.
+The wordmark's "io" stays `#D98B5F` in both modes; small copper text uses `--v-copper-text`.
+The landing page defines its own light and dark tokens under `.lp`.
 
 State colours carry meaning and never change with the accent. A state is always a word
 plus a shape plus a colour (`src/components/workspace/StateMark.tsx`).
@@ -45,14 +50,16 @@ plus a shape plus a colour (`src/components/workspace/StateMark.tsx`).
 Page titles are 600 with tight tracking. Figures use `tabular-nums`. Do not add a font
 without its licence file in `public/fonts`.
 
-The wordmark is "Verd." and "io" in two colours with no chip, styled by `.v2-rail-mark`,
-`.v2-entry-mark` and `.lp-mark`.
+The logo (`src/components/BrandMark.tsx`, same shapes in `public/favicon.svg`) is a white V on a
+near-black tile, its right arm rising to a copper dot. It sits before the wordmark: "Verd." and
+"io" in two colours, styled by `.v2-rail-mark`, `.v2-entry-mark` and `.lp-mark`.
 
 ## Components
 
 - **Shell:** 232px rail (`src/components/workspace/Sidebar.tsx`), a drawer below 1024px. Pages are listed in `src/components/workspace/navigation.ts`.
-- **Cards:** panel fill, 1px line border, 16px radius, no shadow.
-- **Radii:** cards 16px, inner boxes 12px, controls 10px, pills round.
+- **Cards:** frosted glass (`--glass-fill`, light edge, soft shadow), 22px radius.
+- **Icons:** glass bubbles (`.v2-rail-icon`, `.lp-orb`); the active rail icon is copper.
+- **Radii:** cards 22px, inner boxes 12px, buttons and tabs round.
 - **Buttons:** `.v2-btn` (accent fill), `.is-quiet`, `.is-small`, `.is-large`, `.is-block`. Landing uses `.lp-pill`.
 - **Tabs:** `.v2-tabs` is a capsule that scrolls sideways on narrow screens.
 - **Tables:** real tables inside `.v2-table-wrap`.
@@ -61,9 +68,10 @@ The wordmark is "Verd." and "io" in two colours with no chip, styled by `.v2-rai
 
 ## Motion
 
-Workspace: colour changes on hover only. Landing: reveal, line-draw and scroll effects with
-`cubic-bezier(0.16,1,0.3,1)`; content is visible without them. Both honour
-`prefers-reduced-motion`.
+`cubic-bezier(0.16,1,0.3,1)` throughout. Cards rise in on each page change, bubbles drift slowly,
+glass icons lift on hover, and switching mode cross-fades where the browser supports view
+transitions. Landing adds reveal, line-draw and scroll effects. Content is visible without
+motion, and everything honours `prefers-reduced-motion`.
 
 ## Accessibility
 
