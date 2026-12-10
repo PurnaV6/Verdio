@@ -25,3 +25,18 @@ export const PAGES: NavPage[] = [
 export function pageLabel(id: string): string {
   return PAGES.find(page => page.id === id)?.label ?? id;
 }
+
+/** The sidebar's entries. A section with several pages shows them as tabs above the page. */
+export const SECTIONS: { id: string; label: string; pages: string[] }[] = [
+  { id: 'today', label: 'Today', pages: ['overview', 'health'] },
+  { id: 'sales', label: 'Sales', pages: ['analyses', 'seasonality', 'products'] },
+  { id: 'customers', label: 'Customers', pages: ['customers'] },
+  { id: 'actions', label: 'Actions', pages: ['recs', 'risks', 'execution'] },
+  { id: 'forecast', label: 'Forecast', pages: ['forecast', 'scenarios'] },
+  { id: 'ask', label: 'Ask a question', pages: ['advisor'] },
+  { id: 'data', label: 'Data and settings', pages: ['profile', 'connections', 'relationships', 'governance', 'alerts'] },
+];
+
+export function sectionOf(page: string) {
+  return SECTIONS.find(section => section.pages.includes(page)) ?? SECTIONS[0];
+}

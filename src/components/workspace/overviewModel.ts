@@ -80,3 +80,14 @@ export function forecastAhead(measureColumn: string | undefined, forecast: Forec
   if (!forecast || !measureColumn || forecast.measureColumn !== measureColumn) return [];
   return forecast.points.map(p => ({ label: p.periodLabel, value: p.value, low: p.low, high: p.high }));
 }
+
+/** The first page's opening sentence: what sales did last, and the first thing to do about it. */
+export function headline(input: { changePct: number | null; latestLabel?: string; action?: string; rows: number }): string {
+  const { changePct, latestLabel, action, rows } = input;
+  const rounded = changePct === null || !Number.isFinite(changePct) ? null : Math.round(Math.abs(changePct) * 10) / 10;
+  const what = rounded === null || !latestLabel
+    ? `${rows.toLocaleString('en-GB')} rows read from your file.`
+    : rounded === 0 ? `Sales held level in ${latestLabel}.`
+    : `Sales ${(changePct as number) > 0 ? 'rose' : 'fell'} ${rounded}% in ${latestLabel}.`;
+  return action ? `${what} First: ${action}.` : what;
+}

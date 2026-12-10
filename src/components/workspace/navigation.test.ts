@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAGES, pageLabel } from "./navigation";
+import { PAGES, SECTIONS, pageLabel, sectionOf } from "./navigation";
 
 describe("pageLabel", () => {
   it("returns the navigation label for every page id", () => {
@@ -45,5 +45,15 @@ describe("workspace navigation", () => {
       "Customer Intelligence", "Seasonality", "Products & Markets", "Health Detail",
       "Data Hub", "Connections", "Data Relationships", "Governance", "Alerts & Reports",
     ]);
+  });
+});
+
+describe("sidebar sections", () => {
+  it("puts every page in exactly one section, so none is unreachable", () => {
+    expect(SECTIONS.flatMap(section => section.pages).sort()).toEqual(PAGES.map(page => page.id).sort());
+  });
+
+  it("finds the section of a page", () => {
+    expect(sectionOf("seasonality").id).toBe("sales");
   });
 });
