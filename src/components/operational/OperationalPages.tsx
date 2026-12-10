@@ -1,3 +1,4 @@
+import { ownedKey } from '../../lib/auth/localOwner';
 import { useEffect, useMemo, useState } from 'react';
 import { Database, FileSpreadsheet, Link2 } from 'lucide-react';
 import type { PipelineResult } from '../../types/pipeline';
@@ -30,12 +31,12 @@ const DEFAULT_PREFS: OperationalPreferences = {
 };
 
 function loadPreferences(): OperationalPreferences {
-  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') }; }
+  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(ownedKey(PREFS_KEY)) || '{}') }; }
   catch { return DEFAULT_PREFS; }
 }
 
 function savePreferences(value: OperationalPreferences) {
-  localStorage.setItem(PREFS_KEY, JSON.stringify(value));
+  localStorage.setItem(ownedKey(PREFS_KEY), JSON.stringify(value));
 }
 
 export function PageConnections({ r }: { r: PipelineResult }) {
@@ -113,7 +114,7 @@ export function PageAlerts({ r }: { r: PipelineResult }) {
     <section className="v2-op-sect"><h2>Alert rules</h2>
       <ul className="v2-op-rules">{rules.map(rule=><li key={rule.key}><label className="v2-op-check"><input type="checkbox" checked={prefs[rule.key]} onChange={e=>update(rule.key,e.target.checked)}/><span><strong>{rule.label}</strong><small>{rule.desc}</small></span></label>{rule.threshold&&<div className="v2-op-threshold"><label className="sr-only" htmlFor={`${rule.key}-threshold`}>{rule.label} threshold</label><input id={`${rule.key}-threshold`} className="v2-op-input is-num is-short" type="number" min="1" max="100" value={prefs[rule.threshold]} onChange={e=>update(rule.threshold,Number(e.target.value))}/><span>/100</span></div>}</li>)}</ul></section>
     <section className="v2-op-sect"><h2>Scheduled executive report</h2>
-      <div className="v2-op-form"><label className="v2-op-field"><span>Cadence</span><select className="v2-op-input" value={prefs.reportCadence} onChange={e=>update('reportCadence',e.target.value as OperationalPreferences['reportCadence'])}><option value="off">Off</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label className="v2-op-field"><span>Delivery email</span><input className="v2-op-input" type="email" value={prefs.reportEmail} onChange={e=>update('reportEmail',e.target.value)} placeholder="executive@company.com"/></label></div>
+      <div className="v2-op-form"><label className="v2-op-field"><span>Cadence</span><select className="v2-op-input" value={prefs.reportCadence} onChange={e=>update('reportCadence',e.target.value as OperationalPreferences['reportCadence'])}><option value="off">Off</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label className="v2-op-field"><span>Delivery email</span><input className="v2-op-input" type="email" value={prefs.reportEmail} onChange={e=>update('reportEmail',e.target.value)} placeholder="executive@company.com"/></label></div><p className="v2-muted">Briefs are sent only to your own account email or to someone in your team.</p>
       <div className="v2-op-form-foot"><p>Schedules are stored securely in Supabase and delivered by the scheduled-reports service.</p><button type="button" className="v2-op-btn is-primary" onClick={persist}>{saved?'Cloud schedule saved':'Save schedule'}</button></div></section>
   </div>;
 }
@@ -143,7 +144,7 @@ export function PageScenarioPlanner({ r }: { r: PipelineResult }) {
 export function PageTrustCenter({ r }: { r: PipelineResult }) {
   const [cleared,setCleared]=useState(false);
   const access=useOrganizationAccess();
-  function clearPreferences(){ localStorage.removeItem(PREFS_KEY); setCleared(true); }
+  function clearPreferences(){ localStorage.removeItem(ownedKey(PREFS_KEY)); setCleared(true); }
   const controls=[
     {title:'In-browser data processing',detail:'Uploaded datasets are analysed in the browser. Only derived context is sent to the configured AI endpoint when AI features are used. When you are signed in, saved projects (for organisation members) and your action, target and outcome records can also be stored in the cloud; see Current workspace below.',status:'Active',tone:'ok' as const},
     {title:'AI provider boundary',detail:'The server selects Groq or OpenAI from protected deployment variables. API credentials are never exposed to the browser.',status:'Active',tone:'ok' as const},

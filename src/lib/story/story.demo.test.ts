@@ -84,7 +84,7 @@ describe('Overview', () => {
     const s = story('overview');
     const rec = demo.decision.recommendations[0] as EnrichedRecommendation;
     expect(s.next).toContain(rec.title);
-    expect(s.next).toContain(`planning estimate of about ${money(rec.financialImpact.estimatedValue)}`);
+    expect(s.next).toContain(`planning estimate of about ${money(rec.financialImpact!.estimatedValue)}`);
     expect(s.next).toContain({ immediate: 'immediately', this_month: 'this month', this_quarter: 'this quarter' }[rec.urgency]);
   });
 
@@ -185,11 +185,11 @@ describe('Decisions', () => {
     const top = recs[0];
     expect(s.happened).toContain(`${recs.length} actions ranked`);
     expect(s.happened).toContain(`Do first: ${top.title}`);
-    expect(s.happened).toContain(`${money(top.financialImpact.estimatedValue)} (range ${money(top.financialImpact.rangeLow)}-${money(top.financialImpact.rangeHigh)})`);
+    expect(s.happened).toContain(`${money(top.financialImpact!.estimatedValue)} (range ${money(top.financialImpact!.rangeLow)}-${money(top.financialImpact!.rangeHigh)})`);
     expect(s.happened).toContain(`about ${top.effortDays} day`);
     expect(s.happened).toContain('planning estimate');
     expect(s.happened).toContain(money(vde.totalValueAtRisk));
-    expect(s.why).toContain(top.financialImpact.basis);
+    expect(s.why).toContain(top.financialImpact!.basis);
   });
 });
 

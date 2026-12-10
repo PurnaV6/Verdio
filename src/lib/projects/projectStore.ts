@@ -1,14 +1,15 @@
 import type { PipelineResult } from '../../types/pipeline';
 import { getSupabase } from '../auth/supabaseClient';
+import { currentOwnerId, isOwnRecord } from '../auth/localOwner';
 
-export interface SavedProject { id: string; name: string; updatedAt: string; result: PipelineResult; shared?: boolean; organizationId?: string; }
+export interface SavedProject { id: string; name: string; updatedAt: string; result: PipelineResult; shared?: boolean; organizationId?: string; ownerId?: string; }
 interface Membership { organization_id: string; role: 'owner'|'admin'|'analyst'|'viewer'; }
 const DB_NAME='verdio-workspace'; const STORE_NAME='projects'; const BUCKET='organization-projects';
 
 function openDatabase():Promise<IDBDatabase>{return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE_NAME))request.result.createObjectStore(STORE_NAME,{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
 function requestResult<T>(request:IDBRequest<T>):Promise<T>{return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
-async function saveLocal(record:SavedProject){const db=await openDatabase();await requestResult(db.transaction(STORE_NAME,'readwrite').objectStore(STORE_NAME).put(record));db.close()}
-async function listLocal(){const db=await openDatabase();const records=await requestResult(db.transaction(STORE_NAME).objectStore(STORE_NAME).getAll()) as SavedProject[];db.close();return records}
+async function saveLocal(record:SavedProject){const db=await openDatabase();await requestResult(db.transaction(STORE_NAME,'readwrite').objectStore(STORE_NAME).put({...record,ownerId:currentOwnerId()}));db.close()}
+async function listLocal(){const db=await openDatabase();const records=await requestResult(db.transaction(STORE_NAME).objectStore(STORE_NAME).getAll()) as SavedProject[];db.close();return records.filter(isOwnRecord)}
 async function deleteLocal(id:string){const db=await openDatabase();await requestResult(db.transaction(STORE_NAME,'readwrite').objectStore(STORE_NAME).delete(id));db.close()}
 async function membership():Promise<Membership|null>{const sb=getSupabase();if(!sb)return null;const {data:{user}}=await sb.auth.getUser();if(!user)return null;const {data}=await sb.from('organization_members').select('organization_id,role').eq('user_id',user.id).limit(1).maybeSingle();return data as Membership|null}
 async function audit(organizationId:string,event:string,projectId:string,metadata:Record<string,unknown>={}){const sb=getSupabase();if(sb)await sb.rpc('record_organization_audit',{target_organization:organizationId,target_event:event,target_entity_type:'project',target_entity_id:projectId,target_metadata:metadata})}

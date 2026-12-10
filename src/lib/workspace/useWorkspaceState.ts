@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSupabase } from '../auth/supabaseClient';
+import { ownedKey } from '../auth/localOwner';
 
 export type PersistenceMode = 'local' | 'syncing' | 'cloud';
 
 export function useWorkspaceState<T>(scope: string, datasetKey: string, initial: T) {
-  const localKey = `verdio_${scope}_v2_${datasetKey}`;
-  const legacyKey = `verdio_${scope}_v1_${datasetKey}`;
+  const localKey = ownedKey(`verdio_${scope}_v2_${datasetKey}`);
+  const legacyKey = ownedKey(`verdio_${scope}_v1_${datasetKey}`);
   const [value, setValue] = useState<T>(() => {
     try { const stored = localStorage.getItem(localKey) || localStorage.getItem(legacyKey); return stored ? JSON.parse(stored) as T : initial; }
     catch { return initial; }
