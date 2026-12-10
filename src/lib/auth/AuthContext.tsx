@@ -4,8 +4,9 @@
    Drop in: src/lib/auth/AuthContext.tsx (overwrite)
    ================================================================ */
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, Fragment, useContext, useEffect, useState } from 'react';
 import { getSupabase, isSupabaseEnabled } from './supabaseClient';
+import { adoptLocalData, setLocalOwner } from './localOwner';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import { BrandMark } from '../../components/BrandMark';
 
@@ -26,6 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const sb = getSupabase();
     if (!sb) { setLoading(false); return; }
     sb.auth.getSession().then(({ data }) => {
+      adoptLocalData(data.session?.user.id ?? null);
       setUser(data.session?.user ?? null);
       setLoading(false);
     });
@@ -41,7 +43,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   };
 
-  return <Ctx.Provider value={{ user, loading, signOut, isEnabled: isSupabaseEnabled }}>{children}</Ctx.Provider>;
+  // Set before the children render, and remount them when the account changes, so nothing loaded or
+  // analysed under one account stays on screen or gets saved under the next.
+  setLocalOwner(user?.id ?? null);
+  return <Ctx.Provider value={{ user, loading, signOut, isEnabled: isSupabaseEnabled }}><Fragment key={user?.id ?? 'guest'}>{children}</Fragment></Ctx.Provider>;
 }
 
 export function useAuth() { return useContext(Ctx); }

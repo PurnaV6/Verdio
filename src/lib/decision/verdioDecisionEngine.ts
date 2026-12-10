@@ -32,7 +32,7 @@ export interface FinancialImpact {
 }
 
 export interface EnrichedRecommendation extends Recommendation {
-  financialImpact: FinancialImpact;
+  financialImpact?: FinancialImpact; // absent when the file gives no honest basis for a money figure
   urgency: 'immediate' | 'this_month' | 'this_quarter';
   effort: 'low' | 'medium' | 'high'; // days of work
   effortDays: number;
@@ -59,10 +59,12 @@ function scoreFinancialImpact(
   stats: StatisticsResult,
   rows: EngineeredRow[],
   index: SemanticIndex
-): FinancialImpact {
-  const primaryMeasure = index.best('revenue')?.columnName || index.best('price')?.columnName || index.best('quantity')?.columnName;
-  const total = primaryMeasure ? calcTotalMeasure(rows, primaryMeasure) : 0;
-  const measureLabel = primaryMeasure ? labelForMeasure(primaryMeasure) : 'value';
+): FinancialImpact | undefined {
+  // Only a sales column can be added up as pounds. Quantities or unit prices are not money totals.
+  const salesColumn = index.best('revenue')?.columnName;
+  if (!salesColumn) return undefined;
+  const total = calcTotalMeasure(rows, salesColumn);
+  const measureLabel = labelForMeasure(salesColumn);
 
   // Concentration risk -> value = top share % * total
   if (rec.title.toLowerCase().includes('concentration')) {
@@ -119,14 +121,8 @@ function scoreFinancialImpact(
     };
   }
 
-  // Default: data quality improvement
-  return {
-    estimatedValue: Math.round(total * 0.05),
-    currency: 'GBP',
-    basis: `5% of the £${Math.round(total).toLocaleString()} ${measureLabel} base. The 5% is a fixed planning assumption for the value of better data, not derived from your data`,
-    rangeLow: Math.round(total*0.02),
-    rangeHigh: Math.round(total*0.08)
-  };
+  // Anything else (reviews, data checks, relationships to look into) has no money figure of its own.
+  return undefined;
 }
 
 function deriveUrgency(riskLevel: Risk['level'] | undefined, recTitle: string): EnrichedRecommendation['urgency'] {
@@ -184,7 +180,7 @@ export function buildVerdioDecisions(params: {
     // urgency multiplier: immediate 1.3, this_month 1.1, this_quarter 1.0
     const urgencyMult = urgency==='immediate'?1.3:urgency==='this_month'?1.1:1.0;
     const effortDiv = effort==='low'?1:effort==='medium'?2.5:5;
-    const raw = (Math.log10(financialImpact.estimatedValue+100) * 10 * confidence * urgencyMult * 10) / effortDiv;
+    const raw = (Math.log10((financialImpact?.estimatedValue ?? 0)+100) * 10 * confidence * urgencyMult * 10) / effortDiv;
     const priorityScore = Math.min(100, Math.max(5, Math.round(raw)));
 
     return {
@@ -203,16 +199,18 @@ export function buildVerdioDecisions(params: {
 
   const totalValueAtRisk = ranked
     .filter(r=>r.relatedRiskTitles.length>0)
-    .reduce((s,r)=>s+r.financialImpact.estimatedValue,0);
+    .reduce((s,r)=>s+(r.financialImpact?.estimatedValue ?? 0),0);
 
   const totalOpportunityValue = ranked
     .filter(r=>/growth|forecast|uplift|re-engage/i.test(r.title))
-    .reduce((s,r)=>s+r.financialImpact.estimatedValue,0);
+    .reduce((s,r)=>s+(r.financialImpact?.estimatedValue ?? 0),0);
 
   const top = ranked[0];
+  const figure = top?.financialImpact ? ` with a planning estimate of £${top.financialImpact.estimatedValue.toLocaleString()},` : ',';
+  const totalLine = totalValueAtRisk > 0 ? ` Total value at risk across all actions is a planning estimate of £${totalValueAtRisk.toLocaleString()}.` : '';
   const summary = top
-    ? `Top priority is "${top.title}" with a planning estimate of £${top.financialImpact.estimatedValue.toLocaleString()}, ${Math.round(top.confidence*100)}% confidence, ${top.effortDays} day effort. Total value at risk across all actions is a planning estimate of £${totalValueAtRisk.toLocaleString()}.`
-    : 'No prioritised actions generated. Upload a dataset with monetary and date columns for full decision ranking.';
+    ? `Top priority is "${top.title}"${figure} ${Math.round(top.confidence*100)}% confidence, ${top.effortDays} day effort.${totalLine}`
+    : 'No prioritised actions generated. Upload a dataset with sales and date columns for full decision ranking.';
 
   return {
     rankedActions: ranked,
