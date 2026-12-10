@@ -8,19 +8,19 @@ import { PAGES } from "./navigation";
 import { StateMark } from "./StateMark";
 import { healthScoreView, qualityScoreView, scoreText } from "./scoreCardModel";
 
-// One icon per page, shown in a small chip beside the label. The set lives here so navigation.ts stays plain data.
+// One icon per page, shown beside the label. The set lives here so navigation.ts stays plain data.
 const PAGE_ICONS: Record<string, LucideIcon> = {
   overview: Home, analyses: BarChart3, forecast: TrendingUp, risks: ShieldAlert, recs: Brain, execution: ClipboardCheck,
   advisor: MessageSquare, scenarios: SlidersHorizontal, customers: Users, seasonality: Activity, products: Package,
   health: CheckCircle, profile: Layers, connections: Plug, relationships: Network, governance: ShieldCheck, alerts: Bell,
 };
 
-export function Sidebar({ page, setPage, result, onReset, open, onClose }: { page: string; setPage: (p: string) => void; result: PipelineResult; onReset: () => void; open: boolean; onClose: () => void }) {
+export function Sidebar({ page, setPage, result, onReset, open, shut, onClose }: { page: string; setPage: (p: string) => void; result: PipelineResult; onReset: () => void; open: boolean; shut: boolean; onClose: () => void }) {
   const groups = ['Workspace', 'Intelligence', 'Explore', 'Data'];
   const health = healthScoreView(result);
   const quality = qualityScoreView(result);
   return (
-    <><button aria-label="Close navigation" onClick={onClose} className={`mobile-scrim ${open ? 'is-open' : ''}`} /><aside aria-label="Workspace" className={`app-sidebar v2-rail fixed left-0 top-0 h-screen w-[232px] flex flex-col z-50 ${open ? 'is-open' : ''}`}>
+    <><button aria-label="Close navigation" onClick={onClose} className={`mobile-scrim ${open ? 'is-open' : ''}`} /><aside aria-label="Workspace" className={`app-sidebar v2-rail fixed left-0 top-0 h-screen w-[232px] flex flex-col z-50 ${open ? 'is-open' : ''} ${shut ? 'is-shut' : ''}`}>
       <div className="v2-rail-top">
         <span className="v2-rail-brand"><span className="v2-rail-mark"><BrandMark /><b>Verd.</b><i>io</i></span><span className="v2-rail-sub">Decision intelligence</span></span>
         <button aria-label="Close navigation" onClick={onClose} className="v2-rail-close lg:hidden"><X size={19}/></button>
@@ -30,7 +30,7 @@ export function Sidebar({ page, setPage, result, onReset, open, onClose }: { pag
           const Icon = PAGE_ICONS[id];
           return (
             <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => { setPage(id); onClose(); }} className={`v2-rail-link ${page === id ? 'is-active' : ''}`}>
-              {Icon && <span className="v2-rail-icon" aria-hidden="true"><Icon size={14} strokeWidth={1.9}/></span>}
+              {Icon && <span className="v2-rail-icon" aria-hidden="true"><Icon size={16} strokeWidth={1.8}/></span>}
               <span className="v2-rail-label">{label}</span>
               {badge && <span className="v2-rail-badge" aria-hidden="true">{badge}</span>}
             </button>

@@ -7,7 +7,7 @@ import type { PipelineResult } from "../types/pipeline";
 import {
   Database,
   RefreshCw, Users, Activity,
-  ArrowUpRight, FileText, Menu, Settings, X, UploadCloud, PlayCircle, Building2,
+  ArrowUpRight, FileText, Menu, PanelLeftClose, PanelLeftOpen, Settings, X, UploadCloud, PlayCircle, Building2,
   Trash2, FolderOpen, Mail, Download, ChevronRight,
   ShieldCheck, Network, Files, ClipboardCheck, Target, Gauge, ScrollText, Stamp, BrainCircuit, AlertTriangle
 } from "lucide-react";
@@ -240,6 +240,12 @@ export default function App() {
   // The status banner's link: open the Data Hub, then bring its cleaning report into view.
   const [reportJump, setReportJump] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  // Desktop only: the sidebar can be closed to give the page the full width, and stays closed next visit.
+  const [railShut, setRailShut] = useState(() => { try { return localStorage.getItem('verdio-sidebar') === 'closed'; } catch { return false; } });
+  const toggleRail = () => {
+    setRailShut(!railShut);
+    try { localStorage.setItem('verdio-sidebar', railShut ? 'open' : 'closed'); } catch { /* storage blocked: the choice lasts for this visit */ }
+  };
   const [projectLibraryOpen, setProjectLibraryOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
@@ -294,10 +300,10 @@ export default function App() {
   if (!result) return <UploadScreen onLoaded={r => { setCurrentProjectId(null); setResult(r); setPage('overview'); }} />;
   return (
     <div className="app-shell min-h-screen">
-      <Sidebar page={page} setPage={setPage} result={result} onReset={reset} open={navOpen} onClose={()=>setNavOpen(false)} />
-      <div className="app-content lg:ml-[232px]">
+      <Sidebar page={page} setPage={setPage} result={result} onReset={reset} open={navOpen} shut={railShut} onClose={()=>setNavOpen(false)} />
+      <div className={`app-content ${railShut ? '' : 'lg:ml-[232px]'}`}>
         <header className="app-header sticky top-0 z-30 px-4 md:px-7 h-[64px] flex items-center justify-between gap-3">
-          <div className="flex items-center min-w-0"><button aria-label="Open navigation" onClick={()=>setNavOpen(true)} className="header-icon mr-3 lg:hidden"><Menu size={18}/></button><div className="min-w-0"><p className="v2-header-title truncate">{pageLabel(page)}</p><p className="v2-header-source truncate">{result.organization?`${result.organization.datasets.length} connected datasets · `:''}{result.source.fileName} · {fmtN(result.source.rowCount)} rows · Analysed this session</p></div></div>
+          <div className="flex items-center min-w-0"><button aria-label="Open navigation" onClick={()=>setNavOpen(true)} className="header-icon mr-3 lg:hidden"><Menu size={18}/></button><button type="button" onClick={toggleRail} aria-label={railShut ? 'Open sidebar' : 'Close sidebar'} title={railShut ? 'Open sidebar' : 'Close sidebar'} aria-expanded={!railShut} className="header-icon mr-3 hidden lg:flex">{railShut ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button><div className="min-w-0"><p className="v2-header-title truncate">{pageLabel(page)}</p><p className="v2-header-source truncate">{result.organization?`${result.organization.datasets.length} connected datasets · `:''}{result.source.fileName} · {fmtN(result.source.rowCount)} rows · Analysed this session</p></div></div>
           <div className="v2-header-actions flex items-center gap-2">
             <ThemeToggle />
             <button onClick={() => setExportOpen(true)} className="header-action hidden md:flex"><FileText size={14}/> Export report</button>
