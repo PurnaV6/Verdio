@@ -49,7 +49,7 @@
   color-scheme: light;
   font-synthesis: none;
 
-  /* ==== Verd.io palette: the ONE source of truth. Blue and white, light only. ====
+  /* ==== Verd.io palette: the ONE source of truth. Black, white and grey with a copper secondary, light only. ====
      ACCENT TRIO: the three values below are the only place the brand accent is defined.
      Brand blue is #0a66c2. --vc-accent-2 is the lighter blue used for chart marks and is a
      little deeper than the brand's #4da3f7 so it keeps 3:1 against white panels.
@@ -57,15 +57,15 @@
      data-accent="green" / "violet" on <html> with setAccent() from src/lib/theme.ts):
        green : --vc-accent #1F7A5C; --vc-accent-2 #4DAA8A; --vc-accent-tint #E5F3EE;
        violet: --vc-accent #6D4AE0; --vc-accent-2 #9D84F0; --vc-accent-tint #EFEAFC; */
-  --vc-accent: #0A66C2;
-  --vc-accent-2: #3D8FE6;
-  --vc-accent-tint: #EAF3FF;
+  --vc-accent: #0B0B0C;
+  --vc-accent-2: #B4582A;
+  --vc-accent-tint: #F0F0F2;
   /* Neutrals and states (never switched by the accent). The state colours are contrast-checked: do not edit. */
-  --vc-bg: #F3F7FB;
+  --vc-bg: #F5F5F7;
   --vc-panel: #FFFFFF;
-  --vc-line: #DCE6F0;
-  --vc-ink: #102A43;
-  --vc-muted: #5B7088;
+  --vc-line: #E3E3E8;
+  --vc-ink: #1D1D1F;
+  --vc-muted: #6E6E73;
   --vc-ok: #17803D;
   --vc-watch: #9A5B00;
   --vc-risk: #C0352B;
@@ -93,6 +93,10 @@
   --v-verd-ink: #FFFFFF;
   --v-tide: var(--vc-accent); /* only used for focus rings, which need the stronger accent */
   --v-oxide: var(--vc-risk);
+  /* Wordmark pair. On light surfaces: near-black Verd. and a deepened copper io (4.8:1 on white).
+     The dark auth screens override both to the landing page's white and #D98B5F. */
+  --v-mark-a: #0B0B0C;
+  --v-mark-b: #B4582A;
   --v-font-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --v-font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --v-font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -335,10 +339,10 @@ button { cursor: pointer; }
 
 .v2-rail { display: flex; flex-direction: column; color: var(--vc-muted); background: var(--vc-panel); border-right: 1px solid var(--vc-line); box-shadow: none; font-family: var(--v-font-body); }
 .v2-rail-top { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; padding: 18px 20px 12px; }
-.v2-rail-logo { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--vc-r-ctl); color: var(--v-verd-ink); background: var(--vc-accent); font: 600 17px/1 var(--v-font-display); }
 .v2-rail-brand { display: grid; gap: 2px; min-width: 0; }
-.v2-rail-mark { font: 600 17px/1.1 var(--v-font-display); letter-spacing: -.01em; color: var(--vc-ink); }
-.v2-rail-mark i { font-style: normal; color: var(--vc-accent); }
+.v2-rail-mark { font: 600 19px/1.1 var(--v-font-display); letter-spacing: -.02em; }
+.v2-rail-mark b { font-weight: inherit; color: var(--v-mark-a); }
+.v2-rail-mark i { font-style: normal; color: var(--v-mark-b); }
 .v2-rail-sub { font: 600 10px/1.2 var(--v-font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--vc-muted); white-space: nowrap; }
 .v2-rail-close { margin-left: auto; padding: 4px; border: 0; color: var(--vc-muted); background: transparent; }
 .v2-rail-nav { flex: 1; overflow-y: auto; padding: 4px 14px 14px; }
@@ -374,7 +378,7 @@ button { cursor: pointer; }
 .v2-view-head h1 { font: 600 clamp(30px, 3.6vw, 40px)/1.1 var(--v-font-display); letter-spacing: -.025em; }
 .v2-view-head h1 span { color: var(--v-verd); }
 .v2-view-head p:last-child { margin-top: 6px; font-size: 15px; color: var(--v-muted); }
-.v2-eyebrow { margin-bottom: 8px; font: 600 11px/1.3 var(--v-font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--v-verd); }
+.v2-eyebrow { margin-bottom: 8px; font: 600 11px/1.3 var(--v-font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--v-mark-b); }
 .v2-tag { font-family: var(--v-font-body); font-size: 12.5px; line-height: 1.45; color: var(--v-muted); }
 .v2-tag b { font: 500 11.5px/1.4 var(--v-font-data); color: var(--v-verd); }
 .v2-muted { color: var(--v-muted); }
@@ -633,15 +637,26 @@ button { cursor: pointer; }
 .v2-entry-col.is-mid { max-width: 760px; }
 .v2-entry-col.is-wide { max-width: 1040px; }
 
-/* The wordmark gets the same blue chip as the rail; the chip is drawn here so every entry screen shares it. */
-.v2-entry-mark { margin-bottom: 36px; font: 600 22px/1 var(--v-font-display); letter-spacing: -.01em; }
-.v2-entry-mark::before { content: "V" / ""; display: inline-grid; place-items: center; width: 36px; height: 36px; margin-right: 10px; vertical-align: middle; border-radius: var(--vc-r-ctl); color: var(--v-verd-ink); background: var(--v-verd); font: 600 18px/1 var(--v-font-display); }
-.v2-entry-mark i { font-style: normal; color: var(--v-verd); }
+/* The two-tone wordmark, the same as the rail and the landing page: Verd. then io, no chip. */
+.v2-entry-mark { margin-bottom: 36px; font: 600 26px/1 var(--v-font-display); letter-spacing: -.02em; }
+.v2-entry-mark b { font-weight: inherit; color: var(--v-mark-a); }
+.v2-entry-mark i { font-style: normal; color: var(--v-mark-b); }
+
+/* Sign-in and sign-up are dark, to follow on from the black landing page. Only tokens change here, so every
+   v2-auth- rule below recolours itself. Copper #D98B5F is 7.8:1 on black; the control line is 3:1 on the panel. */
+.v2-entry-shell.is-dark {
+  --vc-accent: #D98B5F; --vc-accent-tint: color-mix(in srgb, #D98B5F 12%, #0C0C0D); --vc-accent-line: color-mix(in srgb, #D98B5F 34%, #0C0C0D);
+  --vc-control-line: #6E6E73; --vc-card-shadow: none;
+  --v-paper: #000000; --v-sheet: #0C0C0D; --v-ink: #F5F5F7; --v-muted: #A1A1A6; --v-rule: #2A2A2D;
+  --v-verd: #D98B5F; --v-verd-ink: #000000; --v-tide: #D98B5F; --v-oxide: #FF9B8F;
+  --v-mark-a: #FFFFFF; --v-mark-b: #D98B5F;
+  color-scheme: dark;
+}
 .v2-entry-head { margin-bottom: 28px; }
 .v2-entry-head.is-split { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px 32px; }
 .v2-entry-head.is-split > div { flex: 1 1 420px; min-width: 0; }
 .v2-entry-title { font: 600 clamp(34px, 5.4vw, 52px)/1.06 var(--v-font-display); letter-spacing: -.028em; text-wrap: balance; }
-.v2-entry-title em { font-style: normal; color: var(--vc-accent); }
+.v2-entry-title em { font-style: normal; color: var(--v-mark-b); }
 .v2-entry-title.is-compact { font-size: clamp(28px, 4vw, 38px); line-height: 1.12; }
 .v2-entry-lede { max-width: 56ch; margin-top: 14px; font-size: 16px; color: var(--v-muted); }
 .v2-entry-count { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--vc-accent-line); border-radius: var(--vc-r-pill); color: var(--v-verd); background: var(--vc-accent-tint); font: 600 12.5px/1.3 var(--v-font-body); white-space: nowrap; }
@@ -1118,3 +1133,8 @@ button { cursor: pointer; }
 /* Status coherence: scores and money text that follow the dataset status. */
 .v2-sc-asis { margin-top: 12px; }
 .v2-sc-asis-line { margin: 0; font: 600 15px/1.4 var(--v-font-body); font-variant-numeric: tabular-nums; }
+
+/* Touch targets: the small text buttons on the entry and sign-in screens reach 44px on touch devices. */
+@media (pointer: coarse) {
+  .v2-entry-shell .v2-link-button, .v2-auth-back { min-height: 44px; }
+}

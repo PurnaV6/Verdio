@@ -83,10 +83,10 @@ export function PasswordGateScreen({ initialMode = 'signin', onBack }: { initial
   };
 
   return (
-    <div className="v2-entry-shell">
+    <div className="v2-entry-shell is-dark">
       <main className="v2-entry-col is-auth">
         {onBack&&<button type="button" onClick={onBack} className="v2-auth-back">← Back to Verd.io</button>}
-        <p className="v2-entry-mark">Verd<i>.</i>io</p>
+        <p className="v2-entry-mark"><b>Verd.</b><i>io</i></p>
         <div className="v2-auth-panel">
           <header className="v2-auth-head">
             <p className="v2-eyebrow">VERD.IO DECISION INTELLIGENCE</p>
