@@ -56,9 +56,9 @@ near-black tile, its right arm rising to a copper dot. It sits before the wordma
 
 ## Components
 
-- **Shell:** 232px rail (`src/components/workspace/Sidebar.tsx`), a drawer below 1024px. Pages are listed in `src/components/workspace/navigation.ts`.
+- **Shell:** 232px rail (`src/components/workspace/Sidebar.tsx`), a drawer below 1024px; above that a header button closes and reopens it (remembered in `verdio-sidebar`). Pages are listed in `src/components/workspace/navigation.ts`.
 - **Cards:** frosted glass (`--glass-fill`, light edge, soft shadow), 22px radius.
-- **Icons:** glass bubbles (`.v2-rail-icon`, `.lp-orb`); the active rail icon is copper.
+- **Icons:** plain line icons in the app (`.v2-rail-icon`), copper when the page is selected. Glass bubbles (`.lp-orb`) are for the landing page only.
 - **Radii:** cards 22px, inner boxes 12px, buttons and tabs round.
 - **Buttons:** `.v2-btn` (accent fill), `.is-quiet`, `.is-small`, `.is-large`, `.is-block`. Landing uses `.lp-pill`.
 - **Tabs:** `.v2-tabs` is a capsule that scrolls sideways on narrow screens.

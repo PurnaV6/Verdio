@@ -126,7 +126,6 @@ export default function LandingPage({ onDemo, onLogin, onSignup }: LandingPagePr
       const y = window.scrollY;
       const progress = y / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       navRef.current?.style.setProperty("--sp", progress.toFixed(4));
-      navRef.current?.classList.toggle("is-scrolled", y > 20);
       if (!reduced) heroRef.current?.style.setProperty("--p", Math.min(1, Math.max(0, y / 620)).toFixed(3));
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
