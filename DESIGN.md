@@ -5,7 +5,7 @@ rules) and `src/components/marketing/landing.css` (public landing page).
 
 Black, white and grey, with copper `#D98B5F` as the one brand colour, mostly on the "io".
 The owner chose this ("Monolith, white and copper", December 2026) and asked for a light and
-a dark mode, glass icons and bubbles, and smooth transitions. Both modes must stay clearly
+a dark mode. Both modes must stay clearly
 readable. It should read as a considered product site, not a dashboard template.
 
 ## Modes
@@ -22,16 +22,14 @@ Tokens are defined on `:root` in `src/app/index.css`. Use tokens, not hex litera
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
-| `--vc-bg` (`--v-paper`) | `#F5F5F7` | `#000000` | Page canvas |
-| `--vc-panel` (`--v-sheet`) | `#FFFFFF` | `#121214` | Cards, rail, top bar |
+| `--vc-bg` (`--v-paper`) | `#F5F5F7` | `#000000` | Sidebar, and the landing canvas |
+| `--vc-panel` (`--v-sheet`) | `#FFFFFF` | `#121214` | The app page and its top bar |
 | `--vc-line` (`--v-rule`) | `#E8E8ED` | `#2C2C31` | Borders and row rules |
 | `--vc-ink` (`--v-ink`) | `#1D1D1F` | `#F5F5F7` | Text and headings |
 | `--vc-muted` (`--v-muted`) | `#6E6E73` | `#A1A1A6` | Secondary text |
 | `--vc-accent` | `#1D1D1F` | `#F5F5F7` | Primary action, focus ring, first chart series |
 | `--vc-accent-2` | `#B4582A` | `#D98B5F` | Copper: secondary chart marks |
 | `--vc-ok` / `--vc-watch` / `--vc-risk` | `#17803D` `#9A5B00` `#C0352B` | `#6FCF97` `#E8B04B` `#FF8A80` | States |
-| `--glass-fill` / `--glass-edge` / `--glass-shine` | white, translucent | graphite, translucent | Frosted surfaces |
-| `--orb-a` / `--orb-b` | copper / grey tint | copper / white tint | Background bubbles |
 
 The wordmark's "io" stays `#D98B5F` in both modes; small copper text uses `--v-copper-text`.
 The landing page defines its own light and dark tokens under `.lp`.
@@ -54,24 +52,23 @@ The logo (`src/components/BrandMark.tsx`, same shapes in `public/favicon.svg`) i
 near-black tile, its right arm rising to a copper dot. It sits before the wordmark: "Verd." and
 "io" in two colours, styled by `.v2-rail-mark`, `.v2-entry-mark` and `.lp-mark`.
 
-## Components
+## Components (in the app)
 
-- **Shell:** 232px rail (`src/components/workspace/Sidebar.tsx`), a drawer below 1024px; above that a header button closes and reopens it (remembered in `verdio-sidebar`). Pages are listed in `src/components/workspace/navigation.ts`.
-- **Cards:** frosted glass (`--glass-fill`, light edge, soft shadow), 22px radius.
-- **Icons:** plain line icons in the app (`.v2-rail-icon`), copper when the page is selected. Glass bubbles (`.lp-orb`) are for the landing page only.
-- **Radii:** cards 22px, inner boxes 12px, buttons and tabs round.
-- **Buttons:** `.v2-btn` (accent fill), `.is-quiet`, `.is-small`, `.is-large`, `.is-block`. Landing uses `.lp-pill`.
-- **Tabs:** `.v2-tabs` is a capsule that scrolls sideways on narrow screens.
-- **Tables:** real tables inside `.v2-table-wrap`.
+The app is flat and document-like (the owner chose "Briefing", December 2026). The landing page keeps its own glass style.
+
+- **Shell:** 232px sidebar (`src/components/workspace/Sidebar.tsx`) with the entries in `SECTIONS` (`navigation.ts`), no icons; the selected one is copper. A header button closes it on desktop; it is a drawer below 1024px. Pages in the same section show as underlined tabs.
+- **Surfaces:** white page, grey sidebar, hairlines between blocks. No floating cards, shadows, glass or background glows.
+- **First page:** a plain sentence (`headline` in `overviewModel.ts`), a hairline strip of figures, the "What to do next" table, then charts and evidence.
+- **Radii:** buttons and controls 8px.
+- **Tables:** real tables; numbers right aligned with `tabular-nums`.
 - **Charts:** the kit in `src/components/charts/kit`; colours are read from the tokens by `useChartTheme`.
 - **Source tags:** `.v2-tag` next to a figure names a real source. Never invent one.
+- **Labels:** sentence case. No tracked capitals.
 
 ## Motion
 
-`cubic-bezier(0.16,1,0.3,1)` throughout. Cards rise in on each page change, bubbles drift slowly,
-glass icons lift on hover, and switching mode cross-fades where the browser supports view
-transitions. Landing adds reveal, line-draw and scroll effects. Content is visible without
-motion, and everything honours `prefers-reduced-motion`.
+In the app, only the sidebar slide and hover states. The landing page keeps its reveal, line-draw and scroll effects.
+Everything honours `prefers-reduced-motion`.
 
 ## Accessibility
 

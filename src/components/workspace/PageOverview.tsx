@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import type { PipelineResult } from "../../types/pipeline";
 import type { EnrichedRecommendation } from "../../lib/decision/verdioDecisionEngine";
 import { computeCategoryBreakdown } from "../../lib/analysis/categoryBreakdown";
@@ -6,7 +6,6 @@ import { bestColumnOfRole, primaryMeasureColumn } from "../../lib/analysis/pickC
 import { labelForMeasure } from "../../lib/labels";
 import { buildMondayBrief, buildStory, CONFIDENCE_THRESHOLDS, formatters } from "../../lib/story";
 import { compareUploads, takeSnapshot, type UploadSnapshot } from "../../lib/compare/uploadComparison";
-import { getTimeGreeting } from "../../lib/time/greeting";
 import { selectionParts, shareSlice, trendSlice } from "../../lib/analysis/slicing";
 import { CannotShow, KpiTile, RingChart, ShareBars, StackedSegmentBar, TrendChart, canRing, usableForecast } from "../charts/kit";
 import { StoryStrip } from "../story/StoryStrip";
@@ -18,7 +17,7 @@ import { StateMark } from "./StateMark";
 import { WhatChanged } from "./WhatChanged";
 import { guardMoneyText } from "./moneyTextModel";
 import { fmtN } from "./format";
-import { forecastAhead, moveReading, riskCounts, riskReading, segmentCounts, shareItems } from "./overviewModel";
+import { forecastAhead, headline, moveReading, riskCounts, riskReading, segmentCounts, shareItems } from "./overviewModel";
 import { getRevenueView, NO_EARLIER_PERIOD } from "./revenue";
 import { healthScoreView, qualityScoreView, type ScoreView } from "./scoreCardModel";
 import { moneyFiguresView, type MoneyFiguresView } from "./statusBannerModel";
@@ -32,10 +31,6 @@ const { formatCount, formatPounds } = formatters;
 export function PageOverview({ r, previous = null }: { r: PipelineResult; previous?: UploadSnapshot | null }) {
   const topRisk = r.decision.risks[0]; const topRec = r.decision.recommendations[0];
   const [section,setSection]=useState<Section>('overview');
-  const [now,setNow]=useState(()=>new Date());
-  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),60_000);return()=>window.clearInterval(timer)},[]);
-  const greeting=getTimeGreeting(now);
-  const dateLabel=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long'}).format(now);
   const health=healthScoreView(r);
   const revenue=useMemo(()=>getRevenueView(r),[r]);
   const slices=useOverviewSlices(r,revenue.series);
@@ -58,9 +53,8 @@ export function PageOverview({ r, previous = null }: { r: PipelineResult; previo
   return (
     <div className="v2-view">
       <header className="v2-view-head">
-        <p className="v2-eyebrow">Executive workspace</p>
-        <h1>{greeting}<span>.</span></h1>
-        <p>{dateLabel} · Your latest organisational signals are ready for review.</p>
+        <h1 className="v2-lead">{headline({changePct:figures.withheld?null:revenue.changePct,latestLabel:revenue.series?.points.at(-1)?.label,action:topRec?.title,rows:r.source.rowCount}).split(/ (?=First: )/).map((sentence,i)=><span key={i}>{i>0&&' '}{sentence}</span>)}</h1>
+        {topRec&&<p>{guardMoneyText(r.datasetStatus, topRec.desc)}</p>}
       </header>
       <div className="v2-tabs" role="tablist" aria-label="Executive workspace views">
         <button type="button" role="tab" id="v2-tab-overview" aria-selected={section==='overview'} aria-controls="v2-panel-overview" tabIndex={section==='overview'?0:-1} onKeyDown={onTabKeyDown} onClick={()=>setSection('overview')}>Overview</button>
@@ -70,9 +64,9 @@ export function PageOverview({ r, previous = null }: { r: PipelineResult; previo
       {section==='revenue'
         ?<div role="tabpanel" id="v2-panel-revenue" aria-labelledby="v2-tab-revenue">{figures.withheld?<WithheldPanel title="Revenue" figures={figures}/>:<ExecutiveRevenue result={r}/>}</div>
         :<div role="tabpanel" id="v2-panel-overview" aria-labelledby="v2-tab-overview" className="v2-ov-body">
-          <StoryStrip outcome={story} title="Story for this file" brief={brief}/>
           {comparison&&<WhatChanged comparison={comparison}/>}
           <KeyFigures r={r} view={revenue} health={health} figures={figures}/>
+          <NextActions r={r} withheld={figures.withheld}/>
           {!figures.withheld&&<OverviewSlicers slices={slices}/>}
           <div className="v2-ov-row is-wide">
             {figures.withheld?<WithheldPanel title="Sales trend and forecast" figures={figures}/>:<TrendPanel r={r} view={revenue} slices={slices}/>}
@@ -82,11 +76,10 @@ export function PageOverview({ r, previous = null }: { r: PipelineResult; previo
             {figures.withheld?<WithheldPanel title="Where sales come from" figures={figures}/>:<SharesPanel r={r} slices={slices}/>}
             <SegmentsPanel r={r}/>
           </div>
-          <div className="v2-ov-row is-wide">
-            <section className="v2-ov-panel" aria-labelledby="v2-ov-action-title">
-              <h2 id="v2-ov-action-title" className="v2-ov-h">Recommended action</h2>
-              <h3 className="v2-ov-action">{topRec?.title || 'No immediate recommendation'}</h3>
-              <p className="v2-ov-copy">{topRec ? guardMoneyText(r.datasetStatus, topRec.desc) : 'Continue monitoring the current business signals.'}</p>
+          <StoryStrip outcome={story} title="How we know this" brief={brief}/>
+          <div className="v2-ov-row">
+            <section className="v2-ov-panel" aria-labelledby="v2-ov-summary-title">
+              <h2 id="v2-ov-summary-title" className="v2-ov-h">Summary</h2>
               <div className="v2-ov-ai" aria-busy={r.aiLoading}>
                 <p className="v2-ov-label">{r.aiInsights?.source==='built-in'&&!r.aiLoading?'Built-in summary':`AI summary · ${r.aiLoading?'generating':'ready'}`}</p>
                 {r.aiLoading?<SkeletonBlock lines={2}/>:<p>{r.aiInsights?.executiveSummary ? guardMoneyText(r.datasetStatus, r.aiInsights.executiveSummary) : 'AI analysis will appear here when the executive summary is available.'}</p>}{!r.aiLoading&&r.aiInsights?.notice&&<p className="v2-ai-notice">{r.aiInsights.notice}</p>}
@@ -105,6 +98,31 @@ export function PageOverview({ r, previous = null }: { r: PipelineResult; previo
           <p className="v2-ov-legend"><strong>Reading the states:</strong> each state has a word and a shape as well as a colour. ✓ ok, ● watch, ▲ risk.</p>
         </div>}
     </div>
+  );
+}
+
+/* ── What to do next: every recommended action, most important first ── */
+
+function NextActions({ r, withheld }: { r: PipelineResult; withheld: boolean }) {
+  const actions = r.decision.recommendations as Partial<EnrichedRecommendation>[] & PipelineResult['decision']['recommendations'];
+  if (!actions.length) return null;
+  return (
+    <section className="v2-next" aria-labelledby="v2-next-title">
+      <h2 id="v2-next-title" className="v2-ov-h">What to do next</h2>
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col" className="v2-next-effort">Effort</th><th scope="col" className="v2-next-figure">Planning estimate</th></tr></thead>
+        <tbody>{actions.map((action, i) => {
+          const impact = withheld ? undefined : action.financialImpact;
+          return (
+            <tr key={`${i}-${action.title}`}>
+              <td><strong>{action.title}</strong>{action.sourceColumns && action.sourceColumns.length > 0 && <span className="v2-tag">From {action.sourceColumns.join(', ')}</span>}</td>
+              <td className="v2-next-effort">{action.effortDays ? `${action.effortDays} ${action.effortDays === 1 ? 'day' : 'days'}` : ''}</td>
+              <td className="v2-next-figure">{impact ? <><strong>{formatPounds(impact.estimatedValue)}</strong><span className="v2-tag">{formatPounds(impact.rangeLow)} to {formatPounds(impact.rangeHigh)}</span></> : <span className="v2-tag">Not estimated</span>}</td>
+            </tr>
+          );
+        })}</tbody>
+      </table>
+    </section>
   );
 }
 

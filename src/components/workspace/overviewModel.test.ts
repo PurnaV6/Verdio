@@ -1,3 +1,4 @@
+import { headline } from "./overviewModel";
 import { describe, expect, it } from "vitest";
 import { buildStory } from "../../lib/story";
 import { demoResult } from "../../lib/story/testkit";
@@ -100,5 +101,15 @@ describe("demo workspace: page values equal the story", () => {
     const segs = segmentCounts(r.ml.segmentation!.segments);
     expect(segs.map(s => s.value)).toEqual([46, 32, 22, 18, 27]);
     expect(segs.reduce((s, x) => s + x.value, 0)).toBe(r.ml.segmentation!.segments.length);
+  });
+});
+
+describe("headline", () => {
+  it("says what sales did and what to do first", () => {
+    expect(headline({ changePct: -4.78, latestLabel: "Dec 25", action: "Re-engage 45 customers", rows: 720 })).toBe("Sales fell 4.8% in Dec 25. First: Re-engage 45 customers.");
+  });
+
+  it("claims no sales movement when the file has none to compare", () => {
+    expect(headline({ changePct: null, latestLabel: "Dec 25", rows: 1200 })).toBe("1,200 rows read from your file.");
   });
 });
