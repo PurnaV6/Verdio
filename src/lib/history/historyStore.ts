@@ -8,6 +8,8 @@
    No new dependencies.
    ================================================================ */
 
+import { ownedKey } from '../auth/localOwner';
+
 export interface HistoryItem {
   id: string;
   fileName: string;
@@ -44,7 +46,7 @@ export function saveToHistory(result: any): void {
       totalValueAtRisk: result._vdeMeta?.totalValueAtRisk || 0
     };
     const next = [item, ...existing].slice(0, MAX_ITEMS);
-    localStorage.setItem(KEY, JSON.stringify(next));
+    localStorage.setItem(ownedKey(KEY), JSON.stringify(next));
   } catch (e) {
     console.warn('History save failed', e);
   }
@@ -52,7 +54,7 @@ export function saveToHistory(result: any): void {
 
 export function loadHistory(): HistoryItem[] {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(ownedKey(KEY));
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
@@ -60,5 +62,5 @@ export function loadHistory(): HistoryItem[] {
 }
 
 export function clearHistory(): void {
-  localStorage.removeItem(KEY);
+  localStorage.removeItem(ownedKey(KEY));
 }

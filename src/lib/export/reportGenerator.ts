@@ -69,7 +69,7 @@ export function generateExecutiveReportHTML(result: any): string {
     <div class="kpi-card"><div class="kpi-label">ROWS ANALYSED</div><div class="kpi-value">${result.source.rowCount.toLocaleString()}</div><div class="meta">${result.profile.columnCount} columns</div></div>
     <div class="kpi-card"><div class="kpi-label">DATA QUALITY</div><div class="kpi-value">${quality}/100</div><div class="meta">${result.quality.flags.length ? escapeHtml(result.quality.flags[0]) : 'No issues'}</div></div>
     <div class="kpi-card"><div class="kpi-label">ANALYSES AVAILABLE</div><div class="kpi-value">${result.capabilities.available.length}/${result.capabilities.capabilities.length}</div><div class="meta">Capability gated</div></div>
-    <div class="kpi-card"><div class="kpi-label">VALUE AT RISK (PLANNING ESTIMATE)</div><div class="kpi-value">£${(vde?.totalValueAtRisk || 0).toLocaleString()}</div><div class="meta">${vde ? 'Planning estimate, VDE v2 financially ranked' : ''}</div></div>
+    <div class="kpi-card"><div class="kpi-label">VALUE AT RISK (PLANNING ESTIMATE)</div><div class="kpi-value">${vde?.totalValueAtRisk ? `£${vde.totalValueAtRisk.toLocaleString()}` : 'Not estimated'}</div><div class="meta">${vde ? 'Planning estimate, VDE v2 financially ranked' : ''}</div></div>
   </div>
 
   ${result.aiInsights?.executiveSummary ? `
