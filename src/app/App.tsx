@@ -267,8 +267,10 @@ export default function App() {
   }, [publicMode, result]);
   const currentProjectIdRef = useRef(currentProjectId);
   useEffect(() => { currentProjectIdRef.current = currentProjectId; }, [currentProjectId]);
-  // Each page opens at its top. Runs before the jump to the cleaning report below, which then scrolls on.
-  useEffect(() => { window.scrollTo(0, 0); }, [page]);
+  // Each page opens at its top, and so does a workspace that has just opened (the upload screen may
+  // have been scrolled). Runs before the jump to the cleaning report below, which then scrolls on.
+  const workspaceOpen = result !== null;
+  useEffect(() => { window.scrollTo(0, 0); }, [page, workspaceOpen]);
   useEffect(() => { if (!reportJump || page !== 'profile') return; const section = document.getElementById('v2-cr'); section?.scrollIntoView({ block: 'start' }); section?.focus({ preventScroll: true }); setReportJump(false); }, [reportJump, page]);
   useEffect(() => { if (!result || !result.aiLoading) return; let cancelled=false; generateAIInsights(result).then(ai=>{ if(!cancelled) setResult(prev=>prev?{...prev, aiInsights: ai, aiLoading:false}:prev); }); return()=>{cancelled=true;}; }, [result]);
   useEffect(() => { if (!result || result.aiLoading) return; saveToHistory(result); saveProject(result, currentProjectIdRef.current || undefined).then(setCurrentProjectId).catch(e=>console.warn('Project save failed', e)); }, [result]);

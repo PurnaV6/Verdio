@@ -190,4 +190,20 @@ describe('generateAIInsights', () => {
     await vi.advanceTimersByTimeAsync(100000);
     expect(await pending).toMatchObject({ source: 'built-in', notice: expect.stringContaining("You have used today's") });
   });
+
+  it('keeps built-in descriptions whole instead of cutting them mid-word', async () => {
+    fetchMock.mockResolvedValue(reply(429, { code: 'daily_limit' }));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const long = 'Contact the customers who have not ordered recently. '.repeat(6);
+    const pending = generateAIInsights({
+      ...(pipeline as object),
+      decision: { health: { total: 70 }, risks: [{ title: 'r', desc: long }], recommendations: [{ title: 'a', desc: long, impact: 'i' }] },
+      analyses: [{ id: '1', title: 't', explanation: long }],
+    } as never);
+    await vi.advanceTimersByTimeAsync(100000);
+    const insights = await pending;
+    expect(insights.riskExplanations[0].impact).toBe(long);
+    expect(insights.recommendations[0].action).toBe(long);
+    expect(insights.analysisNarratives[0].narrative).toBe(long);
+  });
 });
