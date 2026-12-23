@@ -37,12 +37,13 @@ export function buildChartTheme(read: (token: string) => string): ChartTheme {
     palette: [
       accent,
       v['accent-2'],
-      v.watch,
-      v.risk,
-      `color-mix(in srgb, ${ink} 70%, ${accent})`,
-      `color-mix(in srgb, ${accent} 70%, ${ink})`,
       v.muted,
-      `color-mix(in srgb, ${v['accent-2']} 80%, ${ink})`,
+      // The accent and the ink are the same near-black, so mixing those two gives slices nobody can tell apart.
+      `color-mix(in srgb, ${v['accent-2']} 55%, ${ink})`,
+      v.watch,
+      `color-mix(in srgb, ${v['accent-2']} 70%, ${v.panel})`,
+      v.risk,
+      `color-mix(in srgb, ${ink} 60%, ${v.panel})`,
     ],
     tooltip: {
       borderRadius: 10,

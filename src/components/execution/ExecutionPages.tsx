@@ -3,6 +3,7 @@ import type { PipelineResult } from '../../types/pipeline';
 import type { EnrichedRecommendation } from '../../lib/decision/verdioDecisionEngine';
 import { useWorkspaceState } from '../../lib/workspace/useWorkspaceState';
 import { StateMark } from '../workspace/StateMark';
+import { pageLabel } from '../workspace/navigation';
 import { Figure, Figures, IdleMark, InlineEmpty, PageHead } from '../pages/PageParts';
 import { guardMoneyText, guardPounds, isMoneyWithheld } from '../workspace/moneyTextModel';
 import { buildKpiTargets, mergeSavedTargets, type KpiTarget } from './kpiTargets';
@@ -27,7 +28,7 @@ export function PageActionTracker({ r }: { r: PipelineResult }) {
   const liveImpact = (action: TrackedAction) => recommendations.find(item => item.title === action.title)?.financialImpact;
   const completed = actions.filter(item => item.status === 'complete').length;
 
-  return <div className="v2-view"><PageHead eyebrow="Decision execution" title="Action tracker">Convert Verd.io recommendations into accountable work with clear ownership, deadlines and delivery status.</PageHead>
+  return <div className="v2-view"><PageHead eyebrow="Decision execution" title={pageLabel('execution')}>Convert Verd.io recommendations into accountable work with clear ownership, deadlines and delivery status.</PageHead>
     <Figures label="Action summary"><Figure label="Priority actions" value={actions.length} sub="Generated from the current decision analysis"/><Figure label="Completed" value={`${completed}/${actions.length}`}/></Figures>
     {actions.length === 0 ? <InlineEmpty message="No recommended actions are available for this dataset."/> : <div className="v2-table-wrap" role="region" aria-label="Priority actions" tabIndex={0}><table className="v2-table v2-op-table-wide"><caption className="sr-only">Priority actions with progress, owner, due date and status</caption>
       <thead><tr><th scope="col">Action</th><th scope="col">Progress</th><th scope="col">Owner</th><th scope="col">Due date</th><th scope="col">Status</th></tr></thead>

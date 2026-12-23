@@ -66,6 +66,11 @@ const SEGMENT_ORDER: { key: CustomerSegmentLabel; label: string }[] = [
 
 export interface SegmentCount { key: CustomerSegmentLabel; label: string; value: number }
 
+/** The word shown for a segment key. */
+export function segmentLabel(key: CustomerSegmentLabel): string {
+  return SEGMENT_ORDER.find(item => item.key === key)?.label ?? key;
+}
+
 /** Customers per segment, in a fixed order, leaving out segments nobody is in. */
 export function segmentCounts(segments: { segment: CustomerSegmentLabel }[]): SegmentCount[] {
   return SEGMENT_ORDER

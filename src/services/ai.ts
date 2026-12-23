@@ -109,7 +109,7 @@ const scoreOf = (shown: { value: number | null; text: string }) => (shown.value 
 function fallback(p: PipelineResult): AIInsights {
   return {
     executiveSummary: `Analysed ${p.source.rowCount} rows, ${p.profile.columnCount} cols, health ${scoreOf(headlineHealth(p))}, quality ${scoreOf(headlineQuality(p))}.`,
-    riskExplanations: p.decision.risks.map(r=>({title:r.title, impact:r.desc, action:'See Risk Detection page for mitigation.'})),
+    riskExplanations: p.decision.risks.map(r=>({title:r.title, impact:r.desc, action:''})),
     recommendations: p.decision.recommendations.map(r=>({title:r.title, action:r.desc, impactEstimate:r.impact, timeline:'This month', priority:'high' as any})),
     keyInsights: [`${p.source.rowCount} rows`, `Health ${headlineHealth(p).text}`, `Quality ${headlineQuality(p).text}`, `${p.analyses.length} charts`],
     analysisNarratives: p.analyses.map(a=>({analysisId:a.id, title:a.title, narrative:a.explanation}))
