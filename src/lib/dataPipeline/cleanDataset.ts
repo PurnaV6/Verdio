@@ -1,4 +1,4 @@
-import type { RawRow, DatasetProfile, CleaningAction, CleanedDataset } from "../../types/dataPipeline";
+import type { RawRow, DatasetProfile, DateReading, CleaningAction, CleanedDataset } from "../../types/dataPipeline";
 import { isMissingValue, parseAmount } from "./profileDataset";
 import { toIsoDateString } from "./dateParsing";
 
@@ -13,6 +13,18 @@ import { toIsoDateString } from "./dateParsing";
    revenue, rows left out of sales) lives in roleAwareSteps.ts and runs once
    the semantic engine has assigned roles.
    ================================================================ */
+
+/** How dates that can be read both ways were read, for the cleaning report. Empty when there were none. */
+function dateOrderSentence(reading: DateReading | undefined): string {
+  if (!reading || reading.ambiguous === 0) return '';
+  const read = ` Dates that could be read both ways were read ${reading.order === 'dmy' ? 'day first' : 'month first'}`;
+  switch (reading.basis) {
+    case 'column': return `${read}, like the rest of the column.`;
+    case 'majority': return `${read}, because the column mixes both orders.`;
+    case 'other_column': return `${read}, like the other dates in the file.`;
+    case 'assumed': return `${read}, the UK way, because nothing in the file shows the order.`;
+  }
+}
 
 export function cleanDataset(rows: RawRow[], profile: DatasetProfile): CleanedDataset {
   const actions: CleaningAction[] = [];
@@ -84,12 +96,12 @@ export function cleanDataset(rows: RawRow[], profile: DatasetProfile): CleanedDa
       working = working.map(row => {
         const v = row[h];
         if (v === '') return row;
-        const iso = toIsoDateString(v);
+        const iso = toIsoDateString(v, cp.dateReading?.order);
         if (!iso || iso === v) return row;
         converted++;
         return { ...row, [h]: iso };
       });
-      if (converted > 0) actions.push({ type: 'convert_date', column: h, count: converted, detail: `Normalised ${converted} value(s) in "${h}" to ISO date format (YYYY-MM-DD).` });
+      if (converted > 0) actions.push({ type: 'convert_date', column: h, count: converted, detail: `Normalised ${converted} value(s) in "${h}" to ISO date format (YYYY-MM-DD).${dateOrderSentence(cp.dateReading)}` });
     }
   }
 

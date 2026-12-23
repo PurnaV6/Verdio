@@ -140,6 +140,15 @@ export function computeDatasetStatus(result: StatusInput): DatasetStatus {
       reason: `${dateColumn} is blank on ${pctText(datesBlank, rows, [T.datesBlankFromPct, T.datesBlankOverPct])} of rows (${n(datesBlank)} of ${n(rows)}), so those rows are missing from the monthly trend, forecast and seasonality.` });
   }
 
+  /* Dates like 05/04/2025 where the file does not settle which part is the day. */
+  const reading = cleaning.dateReadings?.find(item => item.column === dateColumn);
+  if (dateColumn && reading && reading.ambiguous > 0 && (reading.basis === 'assumed' || reading.basis === 'majority')) {
+    const readAs = reading.order === 'dmy' ? 'day first, the UK way' : 'month first';
+    const why = reading.basis === 'assumed' ? 'does not show whether the day or the month comes first' : 'mixes day-first and month-first dates';
+    add({ id: reading.basis === 'assumed' ? 'date_order_assumed' : 'date_order_mixed', severity: 'caveats', column: dateColumn, count: reading.ambiguous, total: rows, pct: share(reading.ambiguous, rows),
+      reason: `${dateColumn} ${why}, so Verd.io read the unclear dates ${readAs} (${rowsOf(reading.ambiguous, rows)}). If that is wrong, write the dates as year-month-day and upload the file again.` });
+  }
+
   /* 6. Descriptive columns with many blanks (shown as a "(Missing)" group in breakdowns). */
   const sparse = columns
     .filter(column => column.action === 'shown_as_missing' && column.role !== 'date' && column.name !== dateColumn && over(column.missingBefore, rows, T.descriptiveBlankOverPct))

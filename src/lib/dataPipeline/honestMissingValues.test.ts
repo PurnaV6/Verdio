@@ -312,7 +312,7 @@ describe('results saved before these fields existed', () => {
     const r: PipelineResult = await resultFromCsv(revenueCsv(24, () => false).csv);
     const old = { ...r, excludedRows: undefined, returnRows: undefined, cleaning: { actions: [], rowsBefore: 24, rowsAfter: 24, cellsImputed: 0 } };
     expect(salesSummary(old)).toMatchObject({ excludedCount: 0, returnCount: 0, returnsTotal: 0, calculatedCount: 0, salesTotal: salesSummary(r).salesTotal });
-    expect(r.pipelineVersion).toBe(2);
+    expect(r.pipelineVersion).toBe(3);
   });
 });
 

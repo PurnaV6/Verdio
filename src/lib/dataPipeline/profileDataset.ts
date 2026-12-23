@@ -1,5 +1,5 @@
-import type { RawRow, ColumnProfile, DatasetProfile, InferredType } from "../../types/dataPipeline";
-import { isStrictDate, parseStrictDate } from "./dateParsing";
+import type { RawRow, ColumnProfile, DatasetProfile, DateReading, InferredType } from "../../types/dataPipeline";
+import { dateOrderEvidence, isStrictDate, parseStrictDate } from "./dateParsing";
 
 /* ================================================================
    VERDIO — Stage 2: Data Profiling
@@ -84,6 +84,32 @@ function stdDev(nums: number[], mean: number): number {
   return Math.sqrt(nums.reduce((s, v) => s + (v - mean) ** 2, 0) / nums.length);
 }
 
+/** The order a column's own dates show, over every value. Undefined when none of them is a date like 05/04/2025. */
+function readDateOrder(values: string[]): DateReading | undefined {
+  let ambiguous = 0, dayFirst = 0, monthFirst = 0;
+  for (const value of values) {
+    const evidence = dateOrderEvidence(value);
+    if (evidence === 'either') ambiguous++;
+    else if (evidence === 'dmy') dayFirst++;
+    else if (evidence === 'mdy') monthFirst++;
+  }
+  if (ambiguous + dayFirst + monthFirst === 0) return undefined;
+  const basis = dayFirst > 0 && monthFirst > 0 ? 'majority' : dayFirst + monthFirst > 0 ? 'column' : 'assumed';
+  return { order: monthFirst > dayFirst ? 'mdy' : 'dmy', basis, ambiguous, dayFirst, monthFirst };
+}
+
+/** A column that cannot show its own order takes it from the file's other date columns, when those all agree. */
+function borrowDateOrder(columns: ColumnProfile[]): void {
+  const shown = new Set(columns
+    .filter(c => c.inferredType === 'date' && c.dateReading && c.dateReading.basis !== 'assumed')
+    .map(c => c.dateReading!.order));
+  if (shown.size !== 1) return;
+  const [order] = shown;
+  for (const c of columns) {
+    if (c.dateReading?.basis === 'assumed') c.dateReading = { ...c.dateReading, order, basis: 'other_column' };
+  }
+}
+
 function profileColumn(name: string, values: string[]): ColumnProfile {
   const nonEmptyValues = values.filter(v => !isMissing(v));
   const missingCount = values.length - nonEmptyValues.length;
@@ -117,8 +143,19 @@ function profileColumn(name: string, values: string[]): ColumnProfile {
     }
   }
 
-  if (inferredType === 'date') {
-    const parsed = nonEmptyValues.map(parseStrictDate).filter((d): d is NonNullable<typeof d> => d !== null);
+  /* A column that is only partly dates is typed 'string', but the user can still map it to Date. */
+  if (inferredType === 'date' || inferredType === 'string') {
+    const reading = readDateOrder(nonEmptyValues);
+    if (reading) profile.dateReading = reading;
+  }
+
+  return profile;
+}
+
+/** Filled in once every column's order is settled, because one column can take its order from another. */
+function addDateStats(profile: ColumnProfile, values: string[]): void {
+  if (profile.inferredType === 'date') {
+    const parsed = values.filter(v => !isMissing(v)).map(v => parseStrictDate(v, profile.dateReading?.order)).filter((d): d is NonNullable<typeof d> => d !== null);
     if (parsed.length) {
       const keys = parsed.map(d => d.year * 10000 + d.month * 100 + d.day);
       const iso = (k: number) => `${String(Math.floor(k / 10000)).padStart(4, '0')}-${String(Math.floor(k / 100) % 100).padStart(2, '0')}-${String(k % 100).padStart(2, '0')}`;
@@ -130,8 +167,6 @@ function profileColumn(name: string, values: string[]): ColumnProfile {
       };
     }
   }
-
-  return profile;
 }
 
 export function profileDataset(rows: RawRow[]): DatasetProfile {
@@ -140,7 +175,10 @@ export function profileDataset(rows: RawRow[]): DatasetProfile {
   }
 
   const headers = Object.keys(rows[0]);
-  const columns = headers.map(h => profileColumn(h, rows.map(r => r[h] ?? '')));
+  const values = headers.map(h => rows.map(r => r[h] ?? ''));
+  const columns = headers.map((h, i) => profileColumn(h, values[i]));
+  borrowDateOrder(columns);
+  columns.forEach((column, i) => addDateStats(column, values[i]));
 
   const seen = new Set<string>();
   let duplicateRowCount = 0;

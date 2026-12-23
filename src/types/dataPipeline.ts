@@ -30,6 +30,17 @@ export interface ParseError {
 
 /* ── Stage 2: Profiling ── */
 
+/** How a column's day/month order was settled, counted on the file as uploaded. */
+export interface DateReading {
+  order:      'dmy' | 'mdy';
+  /** 'column': its own dates show it. 'majority': its dates disagree, most cells win and a tie is day first.
+      'other_column': the file's other date columns show it. 'assumed': nothing shows it, so UK day first. */
+  basis:      'column' | 'majority' | 'other_column' | 'assumed';
+  ambiguous:  number;               // cells that can be read both ways, so the order decided them
+  dayFirst:   number;               // cells that can only be day first
+  monthFirst: number;               // cells that can only be month first
+}
+
 export type InferredType = 'number' | 'date' | 'boolean' | 'string' | 'empty';
 
 export interface ColumnProfile {
@@ -44,6 +55,7 @@ export interface ColumnProfile {
   sampleValues:    string[];        // up to 8 distinct sample values, in encounter order
   numericStats?:   { min: number; max: number; mean: number; median: number; stdDev: number };
   dateStats?:      { min: string; max: string; distinctMonths: number };
+  dateReading?:    DateReading;     // only when the column holds dates like 05/04/2025
   avgLength:       number;          // average string length of non-empty values — helps distinguish codes from free text
 }
 
@@ -141,6 +153,7 @@ export interface CleaningReport {
   rowsExcluded?:      Record<ExcludedReason, number>;   // rows left out of sales totals, by reason
   rowsCalculated?:    number;                           // rows where a blank revenue was calculated
   undatedRows?:       UndatedRows;                      // rows with a sales amount but no date
+  dateReadings?:      (DateReading & { column: string })[]; // date columns whose day/month order had to be settled
   calculatedCells?:   CalculatedCell[];                 // the first calculated cells, with original row numbers
   returns?:           { count: number; total: number }; // negative-revenue or negative-quantity rows, total as a positive amount
   duplicateRowCount?: number;                           // exact duplicate rows found

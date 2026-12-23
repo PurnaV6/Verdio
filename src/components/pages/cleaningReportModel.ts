@@ -15,6 +15,7 @@ import { qualityScoreView, scoreText } from "../workspace/scoreCardModel";
    ================================================================ */
 
 export const OLDER_VERSION_MESSAGE = 'This file was analysed with an older version of Verd.io, re-upload to see the cleaning report.';
+export const OLDER_DATES_NOTE = 'This file was analysed before Verd.io settled day and month order for a whole column. If its dates look like day/month/year, some may be in the wrong month. Upload it again to correct them.';
 export const UNRELIABLE_LIMIT_NOTE = `A column is flagged unreliable when more than ${UNRELIABLE_MISSING_PCT}% of it is blank.`;
 
 const n = (value: number) => value.toLocaleString('en-GB');
@@ -29,6 +30,11 @@ export function pctLabel(value: number): string {
 /** True when the result carries the per-column cleaning fields (written by the pipeline from the blank-aware version on). */
 export function hasCleaningReport(r: Pick<PipelineResult, 'cleaning'>): boolean {
   return Array.isArray(r.cleaning?.columns) && !!r.cleaning.rowsExcluded;
+}
+
+/** Version 3 settles day/month order per column. An older result that converted dates may have swapped some. */
+function olderDatesNote(r: PipelineResult): string | null {
+  return (r.pipelineVersion ?? 0) < 3 && r.cleaning.actions.some(action => action.type === 'convert_date') ? OLDER_DATES_NOTE : null;
 }
 
 const EXCLUDED_ORDER: ExcludedReason[] = ['duplicate', 'zero_quantity', 'zero_price', 'zero_revenue', 'missing_measure'];
@@ -128,6 +134,8 @@ export type CleaningReportView =
   | {
     kind: 'report';
     summary: string;
+    /** Set for a result saved before day/month order was settled per column. */
+    olderDates: string | null;
     status: { word: string; tone: Tone; reasons: string[] } | null;
     columns: ColumnRowView[];
     noBlanks: boolean;
@@ -145,6 +153,7 @@ export function toCleaningReportView(r: PipelineResult): CleaningReportView {
   return {
     kind: 'report',
     summary: cleaningSummary(r),
+    olderDates: olderDatesNote(r),
     status: status ? { word: STATUS_LABEL[status.status], tone: STATUS_TONE[status.status], reasons: status.status === 'ready' && status.reasons.length === 0 ? [READY_REASON] : status.reasons } : null,
     columns,
     noBlanks: columns.length === 0,

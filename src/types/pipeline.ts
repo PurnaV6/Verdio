@@ -33,7 +33,7 @@ export interface PipelineResult {
   organization?: OrganizationContext;
 
   /* Added with blank-aware numbers. Results saved before that do not have these, so read them as optional. */
-  pipelineVersion?:  number;             // 2 from the blank-aware pipeline on; missing on older saved results
+  pipelineVersion?:  number;             // 2 from the blank-aware pipeline on, 3 once day/month order is settled per column; missing on older saved results
   excludedRows?:     ExcludedRow[];      // rows left out of sales totals (zero or blank sales amount, duplicates), with row number and reason
   returnRows?:       ReturnRow[];        // negative revenue or quantity, summed apart from sales
   undatedRows?:      UndatedRows;        // rows in total sales that have no date, so are not in the monthly series

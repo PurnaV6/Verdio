@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayOfWeek, isStrictDate, parseStrictDate, toIsoDateString } from "./dateParsing";
+import { dateOrderEvidence, dayOfWeek, isStrictDate, parseStrictDate, toIsoDateString } from "./dateParsing";
 
 describe("toIsoDateString accepts well-defined formats", () => {
   it.each([
@@ -13,12 +13,9 @@ describe("toIsoDateString accepts well-defined formats", () => {
     ["2024-03-05T00:30:00+02:00", "2024-03-04"],
     ["03/25/2024", "2024-03-25"],
     ["25/03/2024", "2024-03-25"],
-    ["05/03/2024", "2024-05-03"],
     ["25.03.2024", "2024-03-25"],
     ["05.03.2024", "2024-03-05"],
     ["25-03-2024", "2024-03-25"],
-    ["5/3/24", "2024-05-03"],
-    ["5/3/99", "1999-05-03"],
     ["5 Mar 2024", "2024-03-05"],
     ["5 March 2024", "2024-03-05"],
     ["05-Mar-2024", "2024-03-05"],
@@ -27,14 +24,8 @@ describe("toIsoDateString accepts well-defined formats", () => {
     ["Sept 5, 2024", "2024-09-05"],
     ["29 Feb 2024", "2024-02-29"],
     ["  2024-03-05  ", "2024-03-05"],
-    ["3/5/2024 10:00", "2024-03-05"],
-    ["3/5/2024 3:45 PM", "2024-03-05"],
-    ["3/5/2024 12:00 AM", "2024-03-05"],
-    ["3/5/2024 3:45pm", "2024-03-05"],
-    ["05/03/2024 10:15:30", "2024-05-03"],
     ["25/03/2024 23:59", "2024-03-25"],
     ["5.3.2024 10:00", "2024-03-05"],
-    ["3/5/24 14:30", "2024-03-05"],
     ["5 Mar 2024 14:30", "2024-03-05"],
     ["Mar 5, 2024 2:30 PM", "2024-03-05"],
     ["2024-03", "2024-03-01"],
@@ -50,6 +41,37 @@ describe("toIsoDateString accepts well-defined formats", () => {
   ])("%s -> %s", (input, expected) => {
     expect(toIsoDateString(input)).toBe(expected);
   });
+});
+
+describe("numeric dates that can be read both ways", () => {
+  it.each([
+    ["05/03/2024", "2024-03-05", "2024-05-03"],
+    ["5-3-2024", "2024-03-05", "2024-05-03"],
+    ["5/3/24", "2024-03-05", "2024-05-03"],
+    ["5/3/99", "1999-03-05", "1999-05-03"],
+    ["3/5/2024 10:00", "2024-05-03", "2024-03-05"],
+    ["3/5/2024 3:45 PM", "2024-05-03", "2024-03-05"],
+    ["3/5/2024 12:00 AM", "2024-05-03", "2024-03-05"],
+    ["3/5/2024 3:45pm", "2024-05-03", "2024-03-05"],
+    ["05/03/2024 10:15:30", "2024-03-05", "2024-05-03"],
+    ["3/5/24 14:30", "2024-05-03", "2024-03-05"],
+  ])("%s is %s day first (the default) and %s month first", (input, dayFirst, monthFirst) => {
+    expect(toIsoDateString(input)).toBe(dayFirst);
+    expect(toIsoDateString(input, "dmy")).toBe(dayFirst);
+    expect(toIsoDateString(input, "mdy")).toBe(monthFirst);
+  });
+
+  it.each(["25/03/2024", "03/25/2024", "05.03.2024", "2024-03-05", "5 Mar 2024", "03/2024"])("%s ignores the order", input => {
+    expect(toIsoDateString(input, "mdy")).toBe(toIsoDateString(input, "dmy"));
+    expect(toIsoDateString(input)).not.toBeNull();
+  });
+});
+
+describe("dateOrderEvidence", () => {
+  it.each([
+    ["13/04/2025", "dmy"], ["04/13/2025", "mdy"], ["05/04/2025", "either"], ["5/4/25 14:30", "either"], [" 13-04-2025 ", "dmy"],
+    ["05/05/2025", null], ["13.04.2025", null], ["31/02/2025", null], ["2025-04-13", null], ["13 Apr 2025", null], ["04/2025", null], ["C-0136", null], ["", null],
+  ])("%j gives %j", (input, expected) => expect(dateOrderEvidence(input)).toBe(expected));
 });
 
 describe("toIsoDateString rejects everything else", () => {
@@ -73,8 +95,8 @@ describe("toIsoDateString rejects everything else", () => {
 
 describe("time suffix", () => {
   it("never changes the calendar day", () => {
-    expect(parseStrictDate("3/5/2024 11:59 PM")).toEqual({ year: 2024, month: 3, day: 5 });
-    expect(parseStrictDate("3/5/2024 12:00 AM")).toEqual({ year: 2024, month: 3, day: 5 });
+    expect(parseStrictDate("3/5/2024 11:59 PM")).toEqual({ year: 2024, month: 5, day: 3 });
+    expect(parseStrictDate("3/5/2024 12:00 AM")).toEqual({ year: 2024, month: 5, day: 3 });
   });
 });
 

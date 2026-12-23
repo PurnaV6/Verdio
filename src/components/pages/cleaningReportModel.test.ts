@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleaningSummary, hasCleaningReport, OLDER_VERSION_MESSAGE, pctLabel, toCleaningReportView } from "./cleaningReportModel";
+import { cleaningSummary, hasCleaningReport, OLDER_DATES_NOTE, OLDER_VERSION_MESSAGE, pctLabel, toCleaningReportView } from "./cleaningReportModel";
 import { STATUS_LABEL } from "../../lib/dataPipeline/datasetStatus";
 import { cloneResult, demoResult, resultFromCsv } from "../../lib/story/testkit";
 import type { PipelineResult } from "../../types/pipeline";
@@ -121,6 +121,17 @@ describe("results saved by an older version", () => {
 
   it("still build a summary without throwing", async () => {
     expect(cleaningSummary(await older())).toMatch(/^31 rows read\./);
+  });
+
+  it("are told dates may be swapped, only when dates were converted before version 3", async () => {
+    const olderDates = (r: PipelineResult) => { const view = toCleaningReportView(r); return view.kind === 'report' ? view.olderDates : undefined; };
+    const r = cloneResult(await resultFromCsv(['Order Date,Revenue', ...Array.from({ length: 20 }, (_, i) => `${String(i + 1).padStart(2, '0')}/04/2025,10`)].join('\n')));
+    expect(olderDates(r)).toBeNull();
+    r.pipelineVersion = 2;
+    expect(olderDates(r)).toBe(OLDER_DATES_NOTE);
+    const iso = cloneResult(await demoResult());
+    iso.pipelineVersion = 2;
+    expect(olderDates(iso)).toBeNull();
   });
 
   it("have a report but no after score or status when only those are missing", async () => {
