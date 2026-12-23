@@ -175,7 +175,7 @@ export function generateMLAnalysisCandidates(capabilities: CapabilityReport, ml:
     out.push({
       id: 'forecast', capability: 'forecasting',
       title: `${forecastLabel} Forecast`,
-      explanation: `Regression + Holt smoothing forecast for the next ${ml.forecast.points.length} periods (${ml.forecast.scenario} scenario).`,
+      explanation: `Forecast for the next ${ml.forecast.points.length} months, based on your past sales (${ml.forecast.scenario} case).`,
       score: Math.round(forecasting.confidence * 100),
       chart: buildLineChart(`${forecastLabel} Forecast`, data, 'period', ['historical', 'forecast'], 'currency'),
     });

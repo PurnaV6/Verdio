@@ -7,8 +7,9 @@ export function PageHead({ eyebrow, title, children }: { eyebrow: string; title:
   return <header className="v2-view-head"><p className="v2-eyebrow">{eyebrow}</p><h1>{title}</h1>{children&&<p>{children}</p>}</header>;
 }
 
-export function PageEmpty({ message }: { message: string }) {
-  return <div className="v2-view"><section className="v2-empty" role="status"><div><h2>{message}</h2></div></section></div>;
+/** A page with nothing to show still says which page it is, and what the file would need. */
+export function PageEmpty({ title, message }: { title: string; message: string }) {
+  return <div className="v2-view"><header className="v2-view-head"><h1>{title}</h1></header><section className="v2-empty" role="status"><div><h2>{message}</h2></div></section></div>;
 }
 
 export function Figure({ label, value, unit, sub, tone, toneLabel }: { label: string; value: ReactNode; unit?: string; sub?: ReactNode; tone?: Tone; toneLabel?: string }) {

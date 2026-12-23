@@ -52,16 +52,16 @@ export function ChartRenderer({ chart }: { chart: ChartSpec }) {
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={chart.data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="2 5" vertical={false} stroke={GRID} />
-            <XAxis dataKey={chart.xKey} tick={{ fill: TICK, fontSize: 11 }} tickLine={false} axisLine={false} />
-            <YAxis tick={{ fill: TICK, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => formatValue(v, chart.formatValue)} />
+            <XAxis dataKey={chart.xKey} tick={{ fill: TICK, fontSize: 12 }} tickLine={false} axisLine={false} />
+            <YAxis tick={{ fill: TICK, fontSize: 12 }} tickLine={false} axisLine={false} width={72} tickFormatter={v => formatValue(v, chart.formatValue)} />
             <Tooltip formatter={tooltipFormatter} contentStyle={TOOLTIP_STYLE} cursor={{ stroke: theme.muted, strokeDasharray: '3 3' }} />
-            {(chart.seriesKeys || ['value']).length > 1 && <Legend iconType="circle" iconSize={7} wrapperStyle={{ color: TICK, fontSize: 11, paddingTop: 8 }} />}
+            {(chart.seriesKeys || ['value']).length > 1 && <Legend iconType="circle" iconSize={7} wrapperStyle={{ color: TICK, fontSize: 12, paddingTop: 8 }} />}
             {(chart.seriesKeys || ['value']).map((key, i) => (
-              <Line key={key} type="monotone" dataKey={key} stroke={PAL[i % PAL.length]} strokeWidth={2.75}
+              <Line key={key} type="linear" dataKey={key} stroke={PAL[i % PAL.length]} strokeWidth={2.75}
                 strokeDasharray={key === 'forecast' ? '6 3' : undefined}
                 dot={{ r: 2.5, fill: SHEET, stroke: PAL[i % PAL.length], strokeWidth: 2 }}
                 activeDot={{ r: 4, fill: PAL[i % PAL.length], stroke: SHEET, strokeWidth: 2 }}
-                connectNulls={false} name={key} />
+                connectNulls={false} name={key.charAt(0).toUpperCase() + key.slice(1)} />
             ))}
           </LineChart>
         </ResponsiveContainer>
@@ -71,8 +71,8 @@ export function ChartRenderer({ chart }: { chart: ChartSpec }) {
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={chart.data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="2 5" vertical={false} stroke={GRID} />
-            <XAxis dataKey={chart.xKey} tick={{ fill: TICK, fontSize: 11 }} tickLine={false} axisLine={false} />
-            <YAxis tick={{ fill: TICK, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => formatValue(v, chart.formatValue)} />
+            <XAxis dataKey={chart.xKey} tick={{ fill: TICK, fontSize: 12 }} tickLine={false} axisLine={false} />
+            <YAxis tick={{ fill: TICK, fontSize: 12 }} tickLine={false} axisLine={false} width={72} tickFormatter={v => formatValue(v, chart.formatValue)} />
             <Tooltip formatter={tooltipFormatter} contentStyle={TOOLTIP_STYLE} cursor={{ fill: hover }} />
             <Bar dataKey={chart.yKey || 'value'} fill={theme.accent} radius={[6, 6, 2, 2]} maxBarSize={48} />
           </BarChart>
@@ -83,8 +83,8 @@ export function ChartRenderer({ chart }: { chart: ChartSpec }) {
         <ResponsiveContainer width="100%" height={Math.max(180, (chart.data.length || 1) * 34)}>
           <BarChart data={chart.data} layout="vertical" margin={{ left: 8, right: 8 }}>
             <CartesianGrid strokeDasharray="2 5" horizontal={false} stroke={GRID} />
-            <XAxis type="number" tick={{ fill: TICK, fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={v => formatValue(v, chart.formatValue)} />
-            <YAxis type="category" dataKey={chart.yKey} tick={{ fill: TICK, fontSize: 11 }} tickLine={false} axisLine={false} width={110}
+            <XAxis type="number" tick={{ fill: TICK, fontSize: 12 }} tickLine={false} axisLine={false} width={72} tickFormatter={v => formatValue(v, chart.formatValue)} />
+            <YAxis type="category" dataKey={chart.yKey} tick={{ fill: TICK, fontSize: 12 }} tickLine={false} axisLine={false} width={110}
               tickFormatter={(v: string) => (v && v.length > 16 ? v.slice(0, 16) + '…' : v)} />
             <Tooltip formatter={tooltipFormatter} contentStyle={TOOLTIP_STYLE} cursor={{ fill: hover }} />
             <Bar dataKey={chart.xKey || 'value'} fill={theme.accent} radius={[0, 7, 7, 0]} maxBarSize={22} />
@@ -96,8 +96,8 @@ export function ChartRenderer({ chart }: { chart: ChartSpec }) {
         <ResponsiveContainer width="100%" height={240}>
           <ScatterChart>
             <CartesianGrid strokeDasharray="2 5" stroke={GRID} />
-            <XAxis type="number" dataKey={chart.xKey} tick={{ fill: TICK, fontSize: 11 }} tickLine={false} axisLine={false} name={chart.xKey} />
-            <YAxis type="number" dataKey={chart.yKey} tick={{ fill: TICK, fontSize: 11 }} tickLine={false} axisLine={false} name={chart.yKey} />
+            <XAxis type="number" dataKey={chart.xKey} tick={{ fill: TICK, fontSize: 12 }} tickLine={false} axisLine={false} name={chart.xKey} />
+            <YAxis type="number" dataKey={chart.yKey} tick={{ fill: TICK, fontSize: 12 }} tickLine={false} axisLine={false} width={72} name={chart.yKey} />
             <Tooltip cursor={{ stroke: theme.muted, strokeDasharray: '3 3' }} contentStyle={TOOLTIP_STYLE} />
             <Scatter data={chart.data} fill={theme.accent2} fillOpacity={0.8} stroke={theme.accent} strokeWidth={0.5} />
           </ScatterChart>
@@ -111,7 +111,7 @@ export function ChartRenderer({ chart }: { chart: ChartSpec }) {
               {chart.data.map((_, i) => <Cell key={i} fill={PAL[i % PAL.length]} />)}
             </Pie>
             <Tooltip formatter={tooltipFormatter} contentStyle={TOOLTIP_STYLE} />
-            <Legend iconType="circle" iconSize={7} wrapperStyle={{ color: TICK, fontSize: 11 }} />
+            <Legend iconType="circle" iconSize={7} wrapperStyle={{ color: TICK, fontSize: 12 }} />
           </PieChart>
         </ResponsiveContainer>
       )}
@@ -121,7 +121,7 @@ export function ChartRenderer({ chart }: { chart: ChartSpec }) {
           <thead>
             <tr className="text-left border-b border-[var(--vc-ink)]">
               {chart.columns.map(c => (
-                <th key={c.key} className="pb-2 text-[11.5px] font-medium text-[var(--vc-muted)] uppercase tracking-wider">{c.label}</th>
+                <th key={c.key} className="pb-2 text-xs font-medium text-[var(--vc-muted)]">{c.label}</th>
               ))}
             </tr>
           </thead>

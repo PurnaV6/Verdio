@@ -6,6 +6,7 @@ import type { ModelSelection } from '../../lib/ml/modelManager';
 import { useWorkspaceState } from '../../lib/workspace/useWorkspaceState';
 import { getSupabase } from '../../lib/auth/supabaseClient';
 import { StateMark } from '../workspace/StateMark';
+import { pageLabel } from '../workspace/navigation';
 import { qualityScoreView } from '../workspace/scoreCardModel';
 import { Figure, Figures, IdleMark, InlineEmpty, PageHead } from '../pages/PageParts';
 
@@ -78,7 +79,7 @@ export function PageEvidence({ r }: { r: PipelineResult }) {
     { check: 'Semantic assurance', record: `${reviewedColumns}/${r.semantics.columns.length} columns confirmed`, detail: `Overall quality ${qualityDetail(r)} · ${r.quality.flags.length} quality flags` },
     { check: 'Analytical coverage', record: `${r.capabilities.available.length} capabilities available`, detail: availableModels.length ? availableModels.join(' · ') : 'Statistical analysis only for this dataset' },
   ];
-  return <div className="v2-view"><PageHead eyebrow="Decision governance" title="Evidence register">Inspect the data lineage, transformations and analytical capabilities supporting this decision workspace.</PageHead>
+  return <div className="v2-view"><PageHead eyebrow="Decision governance" title={pageLabel('governance')}>Inspect the data lineage, transformations and analytical capabilities supporting this decision workspace.</PageHead>
     <div className="v2-table-wrap" role="region" aria-label="Evidence summary" tabIndex={0}><table className="v2-table"><caption>Evidence summary</caption>
       <thead><tr><th scope="col">Check</th><th scope="col">Record</th><th scope="col">Detail</th></tr></thead>
       <tbody>{evidenceRows.map(row => <tr key={row.check}><th scope="row">{row.check}</th><td className="v2-op-wrap"><strong>{row.record}</strong></td><td className="v2-op-wrap">{row.detail}</td></tr>)}</tbody></table></div>
