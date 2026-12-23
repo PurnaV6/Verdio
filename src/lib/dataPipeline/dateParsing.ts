@@ -8,8 +8,9 @@
    Accepted (anything else is rejected):
    • ISO 8601        2024-03-05, 2024-3-5, 2024/03/05, 2024-03-05T10:00:00Z,
                      2024-03-05 10:00, 2024-03-05T10:00:00+02:00
-   • Numeric d/m/y   05/03/2024, 5-3-2024, 5/3/24, 25.03.2024  ("/" and "-" read as
-                     m/d/y unless the first part is above 12; "." is d.m.y)
+   • Numeric d/m/y   05/03/2024, 5-3-2024, 5/3/24, 25.03.2024  (a part above 12 can only be
+                     the day; when both parts are 12 or less, "/" and "-" follow the order of
+                     the whole column, see DateOrder, and "." is always d.m.y)
    • Month names     5 Mar 2024, 5 March 2024, Mar 5, 2024, March 5 2024
    • Optional time   after numeric and month-name dates: 3/5/2024 10:00,
                      3/5/2024 3:45 PM, 5 Mar 2024 14:30 (12 AM = 00, hour 1-12 with AM/PM)
@@ -23,6 +24,12 @@
    ================================================================ */
 
 export interface CalendarDate { year: number; month: number; day: number } // month 1-12
+
+/**
+ * Which part comes first in a column of dates like 05/04/2025. One cell cannot say, so profileDataset.ts decides
+ * it for the whole column. Day first (UK) is the default.
+ */
+export type DateOrder = 'dmy' | 'mdy';
 
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2100;
@@ -65,8 +72,11 @@ function valid(year: number, month: number, day: number): CalendarDate | null {
   return { year, month, day };
 }
 
-/** Parse text as a calendar date, or return null. Timezone-independent. */
-export function parseStrictDate(text: string): CalendarDate | null {
+/**
+ * Parse text as a calendar date, or return null. Timezone-independent.
+ * `order` only settles dates that can be read both ways, so it never changes whether text is a date.
+ */
+export function parseStrictDate(text: string, order: DateOrder = 'dmy'): CalendarDate | null {
   const s = text.trim();
   if (!s || s.length > 40) return null;
 
@@ -96,7 +106,8 @@ export function parseStrictDate(text: string): CalendarDate | null {
     const first = Number(a), second = Number(b), year = fullYear(y);
     if (sep === '.') return valid(year, second, first);                  // d.m.y
     if (first > 12) return valid(year, second, first);                   // d/m/y
-    return valid(year, first, second);                                   // m/d/y (also when ambiguous)
+    if (second > 12) return valid(year, first, second);                  // m/d/y
+    return order === 'mdy' ? valid(year, first, second) : valid(year, second, first);
   }
 
   const dmn = DAY_MONTH_NAME_RE.exec(s);
@@ -133,9 +144,22 @@ export function isStrictDate(text: string): boolean {
   return parseStrictDate(text) !== null;
 }
 
+/**
+ * What one cell says about its column's order: only readable day first, only month first, or either way.
+ * Null when it says nothing: not a date, another format, or the same date both ways (05/05/2025).
+ */
+export function dateOrderEvidence(text: string): DateOrder | 'either' | null {
+  const num = NUMERIC_RE.exec(text.trim());
+  if (!num || num[2] === '.' || !isStrictDate(text)) return null;
+  const first = Number(num[1]), second = Number(num[3]);
+  if (first > 12) return 'dmy';
+  if (second > 12) return 'mdy';
+  return first === second ? null : 'either';
+}
+
 /** YYYY-MM-DD for text that parses strictly, otherwise null. */
-export function toIsoDateString(text: string): string | null {
-  const d = parseStrictDate(text);
+export function toIsoDateString(text: string, order: DateOrder = 'dmy'): string | null {
+  const d = parseStrictDate(text, order);
   if (!d) return null;
   return `${String(d.year).padStart(4, '0')}-${String(d.month).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
 }

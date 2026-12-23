@@ -32,8 +32,8 @@ import type { BusinessRole } from "../../types/semantic";
    This is the full file, replace your existing file completely.
    ================================================================ */
 
-/** 2 from the blank-aware pipeline on. Results saved before it have no version. */
-export const PIPELINE_VERSION = 2;
+/** 2 from the blank-aware pipeline on, 3 once a column's day/month order is settled as a whole. Results saved before 2 have no version. */
+export const PIPELINE_VERSION = 3;
 
 export async function runDataPipeline(input: File | DatasetSource, semanticOverrides: Partial<Record<string, BusinessRole>> = {}): Promise<PipelineOutcome> {
   /* 1. Parse */
@@ -72,8 +72,15 @@ export async function runDataPipeline(input: File | DatasetSource, semanticOverr
     : assessDataQuality(steps.analysisRows, profileDataset(steps.analysisRows), semantics);
   const capabilities = detectCapabilities(profile, index);
 
+  /* The order is read from the raw file: after cleaning the dates are ISO, and a row left out of sales can hold the only proof. */
+  const dateColumn = index.best('date')?.columnName;
+  const dateOrder = rawProfile.columns.find(c => c.name === dateColumn)?.dateReading?.order ?? 'dmy';
+  const dateReadings = rawProfile.columns.flatMap(c =>
+    c.dateReading && (c.inferredType === 'date' || c.name === dateColumn) ? [{ column: c.name, ...c.dateReading }] : []);
+  if (dateReadings.length > 0) cleaning.dateReadings = dateReadings;
+
   /* 7. Feature engineering (on the rows that count toward sales) → 8. Statistics */
-  const { rows: engineeredRows, addedFeatures } = engineerFeatures(steps.analysisRows, index);
+  const { rows: engineeredRows, addedFeatures } = engineerFeatures(steps.analysisRows, index, dateOrder);
   steps.calculated.forEach((wasCalculated, i) => { if (wasCalculated) engineeredRows[i]['__revenueCalculated'] = true; });
   const statistics = computeStatistics(engineeredRows, index);
   const undatedRows = findUndatedRows(engineeredRows, statistics.timeSeries[0]);

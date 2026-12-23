@@ -1,6 +1,6 @@
 import type { RawRow } from "../../types/dataPipeline";
 import type { SemanticIndex } from "../../types/semantic";
-import { parseStrictDate, dayOfWeek } from "./dateParsing";
+import { parseStrictDate, dayOfWeek, type DateOrder } from "./dateParsing";
 import type { EngineeredRow, EngineeredDataset, FeatureDefinition } from "../../types/features";
 import { parseAmount } from "./profileDataset";
 
@@ -22,7 +22,8 @@ function quantile(sorted: number[], q: number): number {
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
 }
 
-export function engineerFeatures(rows: RawRow[], index: SemanticIndex): EngineeredDataset {
+/** `dateOrder` is the date column's order in the file as uploaded: a date cleaning could not convert is still raw text here. */
+export function engineerFeatures(rows: RawRow[], index: SemanticIndex, dateOrder: DateOrder): EngineeredDataset {
   const addedFeatures: FeatureDefinition[] = [];
   const working: EngineeredRow[] = rows.map(r => ({ ...r }));
   if (!working.length) return { rows: working, addedFeatures };
@@ -38,7 +39,7 @@ export function engineerFeatures(rows: RawRow[], index: SemanticIndex): Engineer
     let converted = 0;
     for (const row of working) {
       const raw = String(row[dateCol.columnName] ?? '');
-      const d = raw ? parseStrictDate(raw) : null;
+      const d = raw ? parseStrictDate(raw, dateOrder) : null;
       if (!d) continue;
       row['__year']       = d.year;
       row['__month']      = d.month;

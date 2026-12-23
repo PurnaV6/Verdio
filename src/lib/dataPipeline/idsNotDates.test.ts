@@ -46,9 +46,9 @@ describe("genuine date columns are still detected and normalised", () => {
     expect(cleaned).toEqual(["2024-03-05", "2024-03-05", "2024-03-25", "2024-03-05", "2024-03-05", "2024-03-05"]);
   });
 
-  it("reads dd/mm/yyyy when the day exceeds 12 and mm/dd/yyyy when the month does", () => {
+  it("reads a part above 12 as the day, and unclear dates day first when the column is evenly split", () => {
     const { cleaned } = clean("when", ["05/03/2024", "13/03/2024", "03/25/2024"]);
-    expect(cleaned).toEqual(["2024-05-03", "2024-03-13", "2024-03-25"]);
+    expect(cleaned).toEqual(["2024-03-05", "2024-03-13", "2024-03-25"]);
   });
 });
 

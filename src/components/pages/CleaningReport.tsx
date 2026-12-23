@@ -33,6 +33,7 @@ export function CleaningReport({ r, onOpenPage }: { r: PipelineResult; onOpenPag
         ? <p className="v2-cr-older" role="status">{view.message}</p>
         : <>
           <p className="v2-cr-summary">{view.summary}</p>
+          {view.olderDates && <p className="v2-cr-note">{view.olderDates}</p>}
 
           {view.status && (
             <div className="v2-cr-status">
