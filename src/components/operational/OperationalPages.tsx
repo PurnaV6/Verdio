@@ -79,6 +79,7 @@ export function PageRelationships({ r }: { r: PipelineResult }) {
 export function PageAlerts({ r }: { r: PipelineResult }) {
   const [prefs, setPrefs] = useState(loadPreferences);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const update = <K extends keyof OperationalPreferences>(key: K, value: OperationalPreferences[K]) => setPrefs(p=>({...p,[key]:value}));
   const activeSignals = [
     prefs.healthAlert && (headlineHealth(r).value ?? Infinity) < prefs.healthThreshold ? `Business health is below ${prefs.healthThreshold}` : null,
@@ -87,16 +88,20 @@ export function PageAlerts({ r }: { r: PipelineResult }) {
   ].filter(Boolean);
   useEffect(()=>{const sb=getSupabase();if(!sb)return;void sb.auth.getUser().then(async({data})=>{if(!data.user)return;const {data:row}=await sb.from('report_schedules').select('cadence,recipient_email,active').eq('user_id',data.user.id).eq('dataset_key',r.source.fileName).maybeSingle();if(row)setPrefs(current=>({...current,reportCadence:row.active?row.cadence:'off',reportEmail:row.recipient_email}))})},[r.source.fileName]);
   async function persist() {
+    setSaveError(''); setSaved(false);
     savePreferences(prefs);
     const sb=getSupabase();
     if(sb){
       const {data:{user}}=await sb.auth.getUser();
       if(user){
-        if(prefs.reportCadence==='off') await sb.from('report_schedules').delete().eq('user_id',user.id).eq('dataset_key',r.source.fileName);
-        else {
+        if(prefs.reportCadence==='off') {
+          const {error}=await sb.from('report_schedules').delete().eq('user_id',user.id).eq('dataset_key',r.source.fileName);
+          if(error){setSaveError('The schedule could not be saved. Your other preferences are saved on this device. Try again in a moment.');return;}
+        } else {
           const next=new Date();
           if(prefs.reportCadence==='weekly') next.setDate(next.getDate()+7); else next.setMonth(next.getMonth()+1);
-          await sb.from('report_schedules').upsert({user_id:user.id,dataset_key:r.source.fileName,cadence:prefs.reportCadence,recipient_email:prefs.reportEmail,active:true,next_run_at:next.toISOString(),snapshot:{health:r.decision.health.total,quality:r.quality.overallScore,risks:r.decision.risks.slice(0,3),recommendations:r.decision.recommendations.slice(0,3)},updated_at:new Date().toISOString()},{onConflict:'user_id,dataset_key'});
+          const {error}=await sb.from('report_schedules').upsert({user_id:user.id,dataset_key:r.source.fileName,cadence:prefs.reportCadence,recipient_email:prefs.reportEmail,active:true,next_run_at:next.toISOString(),snapshot:{health:r.decision.health.total,quality:r.quality.overallScore,risks:r.decision.risks.slice(0,3),recommendations:r.decision.recommendations.slice(0,3)},updated_at:new Date().toISOString()},{onConflict:'user_id,dataset_key'});
+          if(error){setSaveError('The schedule could not be saved. Your other preferences are saved on this device. Try again in a moment.');return;}
         }
         const {data:membership}=await sb.from('organization_members').select('organization_id').eq('user_id',user.id).limit(1).maybeSingle();
         if(membership)await sb.rpc('record_organization_audit',{target_organization:membership.organization_id,target_event:prefs.reportCadence==='off'?'schedule.disabled':'schedule.updated',target_entity_type:'schedule',target_entity_id:r.source.fileName,target_metadata:{cadence:prefs.reportCadence,recipient:prefs.reportEmail}});
@@ -115,7 +120,7 @@ export function PageAlerts({ r }: { r: PipelineResult }) {
       <ul className="v2-op-rules">{rules.map(rule=><li key={rule.key}><label className="v2-op-check"><input type="checkbox" checked={prefs[rule.key]} onChange={e=>update(rule.key,e.target.checked)}/><span><strong>{rule.label}</strong><small>{rule.desc}</small></span></label>{rule.threshold&&<div className="v2-op-threshold"><label className="sr-only" htmlFor={`${rule.key}-threshold`}>{rule.label} threshold</label><input id={`${rule.key}-threshold`} className="v2-op-input is-num is-short" type="number" min="1" max="100" value={prefs[rule.threshold]} onChange={e=>update(rule.threshold,Number(e.target.value))}/><span>/100</span></div>}</li>)}</ul></section>
     <section className="v2-op-sect"><h2>Scheduled executive report</h2>
       <div className="v2-op-form"><label className="v2-op-field"><span>Cadence</span><select className="v2-op-input" value={prefs.reportCadence} onChange={e=>update('reportCadence',e.target.value as OperationalPreferences['reportCadence'])}><option value="off">Off</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label className="v2-op-field"><span>Delivery email</span><input className="v2-op-input" type="email" value={prefs.reportEmail} onChange={e=>update('reportEmail',e.target.value)} placeholder="executive@company.com"/></label></div><p className="v2-muted">Briefs are sent only to your own account email or to someone in your team.</p>
-      <div className="v2-op-form-foot"><p>Schedules are stored securely in Supabase and delivered by the scheduled-reports service.</p><button type="button" className="v2-op-btn is-primary" onClick={persist}>{saved?'Cloud schedule saved':'Save schedule'}</button></div></section>
+      <div className="v2-op-form-foot"><p>{saveError?<span role="alert">{saveError}</span>:'Schedules are stored securely in Supabase and delivered by the scheduled-reports service.'}</p><button type="button" className="v2-op-btn is-primary" onClick={persist}>{saved?'Cloud schedule saved':'Save schedule'}</button></div></section>
   </div>;
 }
 

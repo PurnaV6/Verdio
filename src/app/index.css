@@ -190,6 +190,7 @@ button { cursor: pointer; }
 .v2-btn.is-block { width: 100%; }
 .v2-link-button { padding: 9px 10px; border: 0; border-radius: var(--vc-r-ctl); color: var(--v-ink); background: transparent; font: 600 14px/1.2 var(--v-font-body); cursor: pointer; transition: color .15s ease; }
 .v2-link-button:hover { color: var(--v-verd); }
+.v2-link-button.is-start { justify-self: start; margin-top: 4px; padding-left: 0; }
 .v2-link-button.is-center { display: block; width: 100%; margin-top: 10px; text-align: center; }
 
 .v2-pill { display: inline-flex; align-items: center; margin-bottom: 18px; padding: 5px 12px; border: 1px solid var(--vc-accent-line); border-radius: var(--vc-r-pill); color: var(--v-verd); background: var(--vc-accent-tint); font: 600 11px/1.4 var(--v-font-body); letter-spacing: .08em; text-transform: uppercase; }
